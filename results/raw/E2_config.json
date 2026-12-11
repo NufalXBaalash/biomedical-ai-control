@@ -1,0 +1,76 @@
+{
+  "experiment": "E2",
+  "config": {
+    "conditions": [
+      {
+        "condition": "three_unannounced_meals",
+        "patient": "nominal",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15,
+          "R_thr": 9.0,
+          "R_cl": 0.01,
+          "V_I": 0.12,
+          "k_a": 0.018,
+          "k_e": 0.14,
+          "bio": 0.95,
+          "t_max": 40.00482212608044,
+          "k_a_int": 0.09329395166237625,
+          "body_weight": 74.9
+        }
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scikit-fuzzy": "0.5.0",
+    "platform": "Windows-11-10.0.26300-SP0"
+  }
+}

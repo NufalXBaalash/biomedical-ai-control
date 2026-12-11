@@ -1,0 +1,4 @@
+condition,controller,TIR 3.9-10 (%),TBR <3.9 (%),TBR <3.0 (%),TAR >10 (%),RMSE (mmol/L),Min G (mmol/L),Max G (mmol/L),Insulin (U),Suspended (min)
+start_10mmol,PID,100.00,0.00,0.00,0.00,2.10,4.35,10.00,13.80,0.00
+start_10mmol,Fuzzy,100.00,0.00,0.00,0.00,1.94,6.98,10.00,11.22,0.00
+start_10mmol,Open loop,100.00,0.00,0.00,0.00,2.40,7.53,10.00,10.52,0.00

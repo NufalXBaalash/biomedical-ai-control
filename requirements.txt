@@ -12,6 +12,7 @@ jupyterlab>=4.0
 ipykernel>=6.25
 nbconvert>=7.0         # executing notebooks top-to-bottom in CI / verification
 nbformat>=5.9
+tabulate>=0.9          # Markdown result tables (pandas.to_markdown)
 
 # Testing
 pytest>=8.0

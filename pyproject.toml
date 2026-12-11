@@ -15,6 +15,7 @@ dependencies = [
     "matplotlib>=3.8",
     "scikit-fuzzy>=0.5.0",
     "networkx>=3.0",
+    "tabulate>=0.9",
 ]
 
 [project.optional-dependencies]
@@ -26,3 +27,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    # scikit-fuzzy 0.5.0 calls np.maximum with 3 positional args (deprecated in NumPy 2.x)
+    "ignore:Passing more than 2 positional arguments to np.maximum:DeprecationWarning",
+]

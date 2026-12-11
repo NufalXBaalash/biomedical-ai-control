@@ -1,0 +1,4 @@
+condition,controller,TIR 3.9-10 (%),TBR <3.9 (%),TBR <3.0 (%),TAR >10 (%),RMSE (mmol/L),Min G (mmol/L),Max G (mmol/L),Insulin (U),Suspended (min)
+three_unannounced_meals,PID,57.29,14.58,5.90,28.12,4.37,2.57,17.36,36.56,205.00
+three_unannounced_meals,Fuzzy,60.07,10.76,1.04,29.17,4.34,2.99,17.80,36.66,145.00
+three_unannounced_meals,Open loop,31.94,0.00,0.00,68.06,8.05,6.50,22.54,21.04,0.00

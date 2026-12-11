@@ -1,0 +1,4 @@
+experiment,condition,patient,controller,seed,stochastic,mae,rmse,tir,tbr1,tbr2,tbr_total,tar1,tar2,tar_total,g_min,g_max,g_mean,g_cv,control_mean_abs_change,control_sd,total_insulin_u,suspension_min,fallback_min,settling_time_min
+E1,start_10mmol,nominal,PID,0,False,1.81291,2.10284,100,0,0,0,0,0,0,4.34662,10,7.36019,26.0707,0.00272724,0.0569719,13.8025,0,0,
+E1,start_10mmol,nominal,Fuzzy,0,False,1.65994,1.93976,100,0,0,0,0,0,0,6.98435,10,8.15994,12.2995,0.00344312,0.132905,11.224,0,0,705
+E1,start_10mmol,nominal,Open loop,0,False,2.26309,2.40287,100,0,0,0,0,0,0,7.52621,10,8.76309,9.21605,0,1.11022e-16,10.5175,0,0,

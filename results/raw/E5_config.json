@@ -1,0 +1,2116 @@
+{
+  "experiment": "E5",
+  "config": {
+    "conditions": [
+      {
+        "condition": "SI_x0.5",
+        "patient": "SI_x0.5",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.0009205,
+          "S_ID": 0.0002525,
+          "S_IE": 0.0095,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15,
+          "R_thr": 9.0,
+          "R_cl": 0.01,
+          "V_I": 0.12,
+          "k_a": 0.018,
+          "k_e": 0.14,
+          "bio": 0.95,
+          "t_max": 40.00482212608044,
+          "k_a_int": 0.09329395166237625,
+          "body_weight": 74.9
+        }
+      },
+      {
+        "condition": "SI_x0.75",
+        "patient": "SI_x0.75",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.00138075,
+          "S_ID": 0.00037875,
+          "S_IE": 0.014249999999999999,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15,
+          "R_thr": 9.0,
+          "R_cl": 0.01,
+          "V_I": 0.12,
+          "k_a": 0.018,
+          "k_e": 0.14,
+          "bio": 0.95,
+          "t_max": 40.00482212608044,
+          "k_a_int": 0.09329395166237625,
+          "body_weight": 74.9
+        }
+      },
+      {
+        "condition": "SI_x1",
+        "patient": "SI_x1",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15,
+          "R_thr": 9.0,
+          "R_cl": 0.01,
+          "V_I": 0.12,
+          "k_a": 0.018,
+          "k_e": 0.14,
+          "bio": 0.95,
+          "t_max": 40.00482212608044,
+          "k_a_int": 0.09329395166237625,
+          "body_weight": 74.9
+        }
+      },
+      {
+        "condition": "SI_x1.25",
+        "patient": "SI_x1.25",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.00230125,
+          "S_ID": 0.0006312500000000001,
+          "S_IE": 0.02375,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15,
+          "R_thr": 9.0,
+          "R_cl": 0.01,
+          "V_I": 0.12,
+          "k_a": 0.018,
+          "k_e": 0.14,
+          "bio": 0.95,
+          "t_max": 40.00482212608044,
+          "k_a_int": 0.09329395166237625,
+          "body_weight": 74.9
+        }
+      },
+      {
+        "condition": "SI_x1.5",
+        "patient": "SI_x1.5",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.0027615,
+          "S_ID": 0.0007575,
+          "S_IE": 0.028499999999999998,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15,
+          "R_thr": 9.0,
+          "R_cl": 0.01,
+          "V_I": 0.12,
+          "k_a": 0.018,
+          "k_e": 0.14,
+          "bio": 0.95,
+          "t_max": 40.00482212608044,
+          "k_a_int": 0.09329395166237625,
+          "body_weight": 74.9
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_000",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.1249879240218093,
+          "R_thr": 9.360856925307413,
+          "R_cl": 0.0,
+          "V_I": 0.13674926052130432,
+          "k_a": 0.020872326334176967,
+          "k_e": 0.1297783380173223,
+          "bio": 1.152571918338587,
+          "t_max": 37.07864354043297,
+          "k_a_int": 0.069649131382797,
+          "body_weight": 71.64691239924973
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_001",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.17701790624772434,
+          "R_thr": 9.772057808660655,
+          "R_cl": 0.008396801609145424,
+          "V_I": 0.11897428124176965,
+          "k_a": 0.018724123451995398,
+          "k_e": 0.11850935619183832,
+          "bio": 0.9241902727000515,
+          "t_max": 34.88074490201167,
+          "k_a_int": 0.08090438852398275,
+          "body_weight": 55.10826307025519
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_002",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.13440547832171568,
+          "R_thr": 9.984932407940306,
+          "R_cl": 0.004192930697918051,
+          "V_I": 0.11821520627716411,
+          "k_a": 0.020888264826770572,
+          "k_e": 0.20386136067204025,
+          "bio": 0.797698799935777,
+          "t_max": 28.558319555337686,
+          "k_a_int": 0.024351204838158415,
+          "body_weight": 77.4196777674614
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_003",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.11462242945221615,
+          "R_thr": 11.02718727675628,
+          "R_cl": 0.030848074917956297,
+          "V_I": 0.13365260141586083,
+          "k_a": 0.014015100804500268,
+          "k_e": 0.16395942589196574,
+          "bio": 1.1502247995021109,
+          "t_max": 44.85101986844614,
+          "k_a_int": 0.16221032079062964,
+          "body_weight": 87.52474168354938
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_004",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.2176460918589686,
+          "R_thr": 10.24065979733287,
+          "R_cl": 0.0,
+          "V_I": 0.13193382753384267,
+          "k_a": 0.016007885329034213,
+          "k_e": 0.1392422223573538,
+          "bio": 1.097015530387752,
+          "t_max": 37.26455142688654,
+          "k_a_int": 0.38082354990629647,
+          "body_weight": 66.8995895667225
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_005",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.11958081421205409,
+          "R_thr": 7.495565172375784,
+          "R_cl": 0.0,
+          "V_I": 0.10282676419444373,
+          "k_a": 0.013891796662773088,
+          "k_e": 0.18526429657800597,
+          "bio": 0.908285481157515,
+          "t_max": 37.514333459311075,
+          "k_a_int": 0.0247025645952901,
+          "body_weight": 77.3429683505664
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_006",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.10050983274122811,
+          "R_thr": 7.951866153780477,
+          "R_cl": 0.0663634731782065,
+          "V_I": 0.11300436370827854,
+          "k_a": 0.023039893734261206,
+          "k_e": 0.15592689437924212,
+          "bio": 1.0359129908613522,
+          "t_max": 47.08840090117475,
+          "k_a_int": 0.3803380041807829,
+          "body_weight": 72.34567818459854
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_007",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.21313865664802306,
+          "R_thr": 7.9213814550084445,
+          "R_cl": 0.01143347468478011,
+          "V_I": 0.12558598952148556,
+          "k_a": 0.019679220778626823,
+          "k_e": 0.09681694708528978,
+          "bio": 1.0938633131613917,
+          "t_max": 42.01367049675178,
+          "k_a_int": 0.03672712684820446,
+          "body_weight": 84.6534815678726
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_008",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.17172248351028824,
+          "R_thr": 6.064373318732612,
+          "R_cl": 0.0,
+          "V_I": 0.10462124067816245,
+          "k_a": 0.018527667885658808,
+          "k_e": 0.2111610385513582,
+          "bio": 0.9014167377647869,
+          "t_max": 37.574940890446456,
+          "k_a_int": 0.029219529295519877,
+          "body_weight": 59.825558490699045
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_009",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.0956286916333573,
+          "R_thr": 8.957483628413593,
+          "R_cl": 0.03368041707056659,
+          "V_I": 0.11571942815485053,
+          "k_a": 0.024284038889908093,
+          "k_e": 0.146924919847075,
+          "bio": 0.7641722007210268,
+          "t_max": 35.15217615359418,
+          "k_a_int": 0.15885178301688044,
+          "body_weight": 91.42841173588867
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_010",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.12473429229975377,
+          "R_thr": 5.567926261744514,
+          "R_cl": 0.012868667467043612,
+          "V_I": 0.11265989813613504,
+          "k_a": 0.01787770256685509,
+          "k_e": 0.198250500771368,
+          "bio": 0.8593394832193726,
+          "t_max": 33.042700046062464,
+          "k_a_int": 0.26207812267829106,
+          "body_weight": 81.53460184032629
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_011",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.1940065983708071,
+          "R_thr": 8.312456582154887,
+          "R_cl": 0.0,
+          "V_I": 0.13246779358273383,
+          "k_a": 0.021241350098360336,
+          "k_e": 0.18866323497534082,
+          "bio": 1.144749178652264,
+          "t_max": 26.658531217273108,
+          "k_a_int": 0.06856098456033757,
+          "body_weight": 59.63126015121436
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_012",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.09388820619207242,
+          "R_thr": 7.347898064873808,
+          "R_cl": 0.030462587652186672,
+          "V_I": 0.10242085574361748,
+          "k_a": 0.0159643608651251,
+          "k_e": 0.21373043852446225,
+          "bio": 0.8765242168915701,
+          "t_max": 25.565757557930848,
+          "k_a_int": 0.031594067646802663,
+          "body_weight": 39.476360407284865
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_013",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.21259796834495484,
+          "R_thr": 6.8745861938397335,
+          "R_cl": 0.012273088482059841,
+          "V_I": 0.12260511877983568,
+          "k_a": 0.0137299661443606,
+          "k_e": 0.19434215728381335,
+          "bio": 0.8193723897774757,
+          "t_max": 34.85299092879686,
+          "k_a_int": 0.09033739356740891,
+          "body_weight": 77.65669039426967
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_014",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.11657985062638752,
+          "R_thr": 8.641404363505627,
+          "R_cl": 0.007376671336491225,
+          "V_I": 0.10977320578670244,
+          "k_a": 0.0218214669048143,
+          "k_e": 0.09007315118831302,
+          "bio": 1.0906829465973589,
+          "t_max": 70.26118085581308,
+          "k_a_int": 0.16049793647358568,
+          "body_weight": 85.59351882770403
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_015",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.17304168818382362,
+          "R_thr": 13.377129911630293,
+          "R_cl": 0.03349477634403937,
+          "V_I": 0.10869611173271772,
+          "k_a": 0.029985930931473906,
+          "k_e": 0.10778887093195247,
+          "bio": 1.1789209761294765,
+          "t_max": 33.222192247490845,
+          "k_a_int": 0.035698109867320936,
+          "body_weight": 94.99302025737796
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_016",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.16274618653865225,
+          "R_thr": 9.85643188597931,
+          "R_cl": 0.0,
+          "V_I": 0.1356316004689686,
+          "k_a": 0.01412577916793405,
+          "k_e": 0.07772942331938307,
+          "bio": 1.1898129244257467,
+          "t_max": 44.50858966544915,
+          "k_a_int": 0.09781866564333287,
+          "body_weight": 102.58770013274331
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_017",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15401605901387824,
+          "R_thr": 8.445669583302166,
+          "R_cl": 0.029452465640837283,
+          "V_I": 0.12318843575934244,
+          "k_a": 0.01891780083673851,
+          "k_e": 0.08807431587655179,
+          "bio": 0.8060695744128863,
+          "t_max": 36.46547757559276,
+          "k_a_int": 0.10137329019209886,
+          "body_weight": 76.8978688546667
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_018",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15584715749588718,
+          "R_thr": 9.617184626084008,
+          "R_cl": 0.010901641593724826,
+          "V_I": 0.12189325031590398,
+          "k_a": 0.019152514596875246,
+          "k_e": 0.17252933403502047,
+          "bio": 0.7887582467158079,
+          "t_max": 32.86475952946077,
+          "k_a_int": 0.18692097098952187,
+          "body_weight": 76.41778889103209
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_019",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.1053213000594819,
+          "R_thr": 8.075141715820983,
+          "R_cl": 0.0,
+          "V_I": 0.11350457722384111,
+          "k_a": 0.019673293624638724,
+          "k_e": 0.1334351667390334,
+          "bio": 1.1730914862603976,
+          "t_max": 47.91701991038657,
+          "k_a_int": 0.02711660023798567,
+          "body_weight": 72.07517938794516
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_020",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.14279395515983037,
+          "R_thr": 11.434437191632764,
+          "R_cl": 0.04835379089108587,
+          "V_I": 0.13773482398364056,
+          "k_a": 0.027356590805925566,
+          "k_e": 0.09740261362562694,
+          "bio": 0.7811142787602829,
+          "t_max": 33.07364469280048,
+          "k_a_int": 0.1569273650908102,
+          "body_weight": 105.52406475405364
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_021",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.2689018921699559,
+          "R_thr": 10.469049942237525,
+          "R_cl": 0.026328655007549974,
+          "V_I": 0.10653122289711317,
+          "k_a": 0.012958385567531129,
+          "k_e": 0.16450780657403674,
+          "bio": 0.9528971764093784,
+          "t_max": 55.792540033196694,
+          "k_a_int": 0.08147700465583911,
+          "body_weight": 80.08411252363227
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_022",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.18602823889214204,
+          "R_thr": 8.838480881361015,
+          "R_cl": 0.003269569119665453,
+          "V_I": 0.12007449381735046,
+          "k_a": 0.018778425288266405,
+          "k_e": 0.09929033730937181,
+          "bio": 1.1688794630414057,
+          "t_max": 23.13666137340154,
+          "k_a_int": 0.22698004705185879,
+          "body_weight": 54.04595402207777
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_023",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.15329623910248782,
+          "R_thr": 6.351557754771074,
+          "R_cl": 0.0,
+          "V_I": 0.12791101566516438,
+          "k_a": 0.018349420875781418,
+          "k_e": 0.11595114327143269,
+          "bio": 0.7580523680479554,
+          "t_max": 54.93952357652331,
+          "k_a_int": 0.1113717177716744,
+          "body_weight": 75.3592697259335
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_024",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.17578581877075866,
+          "R_thr": 11.285092379304425,
+          "R_cl": 0.001518586942574755,
+          "V_I": 0.12562760587252902,
+          "k_a": 0.01737990698652337,
+          "k_e": 0.12262111276629856,
+          "bio": 1.1554110460829832,
+          "t_max": 31.46298253804067,
+          "k_a_int": 0.030347731310740957,
+          "body_weight": 91.33095065580162
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_025",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.21069494948431894,
+          "R_thr": 9.053599308545492,
+          "R_cl": 0.016372956216197106,
+          "V_I": 0.10305840831619276,
+          "k_a": 0.028622405477045556,
+          "k_e": 0.1742609994674333,
+          "bio": 0.7046053289982855,
+          "t_max": 39.43448152400957,
+          "k_a_int": 0.15266050882839238,
+          "body_weight": 65.52220253410204
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_026",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.16009789948263706,
+          "R_thr": 7.614634598138629,
+          "R_cl": 0.022432989819937046,
+          "V_I": 0.11186144075682093,
+          "k_a": 0.02202983247923168,
+          "k_e": 0.13578707967841908,
+          "bio": 1.1425588530125745,
+          "t_max": 19.08261998666032,
+          "k_a_int": 0.22452293556776437,
+          "body_weight": 78.75632601159683
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_027",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.1515392493836737,
+          "R_thr": 7.441256822928858,
+          "R_cl": 0.037105528465062126,
+          "V_I": 0.13922807018726466,
+          "k_a": 0.018289598043721305,
+          "k_e": 0.198686303480186,
+          "bio": 0.9589665549678327,
+          "t_max": 62.318827518038326,
+          "k_a_int": 0.04571466152213557,
+          "body_weight": 59.67931045166243
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_028",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.14082121240478024,
+          "R_thr": 9.940471216277684,
+          "R_cl": 0.0,
+          "V_I": 0.1190370586741892,
+          "k_a": 0.018897084424605765,
+          "k_e": 0.11434401153071586,
+          "bio": 1.05575527540665,
+          "t_max": 39.142322452511884,
+          "k_a_int": 0.24186577704893744,
+          "body_weight": 66.21351573596188
+        }
+      },
+      {
+        "condition": "cohort",
+        "patient": "cohort_2026_029",
+        "seeds": [
+          0
+        ],
+        "stochastic": false,
+        "meals": [
+          {
+            "time_min": 420.0,
+            "grams": 50,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 720.0,
+            "grams": 70,
+            "duration_min": 15.0,
+            "announced": false
+          },
+          {
+            "time_min": 1080.0,
+            "grams": 80,
+            "duration_min": 15.0,
+            "announced": false
+          }
+        ],
+        "config": {
+          "duration_min": 1440.0,
+          "dt": 5.0,
+          "setpoint": 6.5,
+          "initial_glucose": 6.5,
+          "icr_u_per_g": null,
+          "ug_ceil": null,
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "method": "LSODA"
+        },
+        "params": {
+          "F01": 0.0111,
+          "EGP0": 0.0169,
+          "k12": 0.06,
+          "S_IT": 0.001841,
+          "S_ID": 0.000505,
+          "S_IE": 0.019,
+          "kb1": 0.0034,
+          "kb2": 0.056,
+          "kb3": 0.024,
+          "V_G": 0.1261933454242899,
+          "R_thr": 8.788119990413698,
+          "R_cl": 0.01724871526592147,
+          "V_I": 0.11348379775349929,
+          "k_a": 0.01649633502328135,
+          "k_e": 0.13190560077802052,
+          "bio": 1.0705572700413608,
+          "t_max": 41.820400774855926,
+          "k_a_int": 0.05061171535665689,
+          "body_weight": 97.70080394888004
+        }
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scikit-fuzzy": "0.5.0",
+    "platform": "Windows-11-10.0.26300-SP0"
+  }
+}
