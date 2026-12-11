@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شرح مشروع التحكم في سكر الدم: PID مقابل المنطق الضبابي</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  html { font-size: 11.2pt; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.85; color: #1f2328; margin: 0; }
+  h1, h2, h3, h4 { color: #12355b; line-height: 1.4; page-break-after: avoid; }
+  h1 { font-size: 21pt; border-bottom: 3px solid #257de0; padding-bottom: 6px; margin-top: 0; }
+  h2 { font-size: 15.5pt; border-right: 5px solid #257de0; padding-right: 10px; margin-top: 26px; }
+  h3 { font-size: 12.8pt; margin-top: 20px; }
+  h4 { font-size: 11.5pt; margin: 14px 0 4px; color: #24527f; }
+  p { margin: 6px 0 8px; text-align: justify; }
+  .chapter { page-break-before: always; }
+  td.ltr { direction: ltr; }
+  .ltr, code, .eq, pre { direction: ltr; unicode-bidi: isolate; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.6pt; background: #f1f3f5; padding: 0 4px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; line-height: 1.45; background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 6px; padding: 10px 12px; text-align: left; white-space: pre-wrap; page-break-inside: avoid; }
+  .eq { display: block; text-align: center; font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 12pt; background: #f7f9fc; border: 1px solid #e3e8ef; border-radius: 6px; padding: 8px; margin: 8px 0; }
+  .eq i { font-style: italic; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.8pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #ccd3db; padding: 4px 7px; text-align: center; vertical-align: middle; }
+  th { background: #e9f1fb; color: #12355b; }
+  td.r { text-align: right; }
+  figure { margin: 12px 0 16px; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 118mm; border: 1px solid #e3e8ef; border-radius: 4px; }
+  figure.small img { max-height: 78mm; }
+  figcaption { font-size: 9.8pt; color: #4a5560; margin-top: 4px; text-align: center; }
+  .box { border-radius: 8px; padding: 10px 14px; margin: 10px 0; page-break-inside: avoid; }
+  .warn { background: #fff4e5; border: 1px solid #f5b971; }
+  .note { background: #eef6ff; border: 1px solid #a9cdf5; }
+  .key { background: #eefaf0; border: 1px solid #9fd3a9; }
+  .read { background: #f7f2fc; border: 1px solid #cdb5e8; }
+  .read b:first-child { color: #5b2f8a; }
+  ul, ol { margin: 4px 0 8px; padding-right: 22px; }
+  li { margin: 2px 0; }
+  .cover { text-align: center; padding-top: 40mm; }
+  .cover h1 { border: none; font-size: 25pt; }
+  .cover .sub { font-size: 14pt; color: #24527f; }
+  .cover .en { direction: ltr; font-size: 11.5pt; color: #4a5560; margin-top: 10px; }
+  .toc li { margin: 3px 0; }
+  .pid { color: #257de0; font-weight: 700; } .fz { color: #f47230; font-weight: 700; } .ol { color: #6b6b6b; font-weight: 700; }
+  pre .ac { font-family: "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: isolate; color: #57606a; font-size: 9.2pt; }
+  .muted { color: #5b6670; font-size: 9.8pt; }
+
+  .part { page-break-before: always; text-align: center; padding-top: 70mm; }
+  .part .pn { font-size: 13pt; color: #257de0; letter-spacing: 1px; }
+  .part h1 { border: none; font-size: 26pt; margin: 6px 0 10px; }
+  .part ul { list-style: none; padding: 0; font-size: 12pt; color: #3d4a57; }
+  .part li { margin: 4px 0; }
+  .part .bar { width: 60mm; height: 4px; background: #257de0; margin: 10px auto 18px; border-radius: 2px; }
+  .chap-intro { background: #f4f8fd; border: 1px solid #cfe0f5; border-radius: 8px; padding: 8px 14px; margin: 4px 0 14px; }
+  .chap-intro b { color: #12355b; }
+  .card { border: 1px solid #cfd8e3; border-radius: 10px; margin: 6px 0 14px; overflow: hidden; }
+  .card.page { page-break-before: always; }
+  .card.compact { page-break-inside: avoid; }
+  .card-h { background: #12355b; color: #fff; padding: 7px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .card-h .t { font-weight: 700; font-size: 12.5pt; }
+  .card-h .f { direction: ltr; font-family: Consolas, monospace; font-size: 8.5pt; opacity: .85; }
+  .card-img { text-align: center; padding: 8px 10px 4px; background: #fff; }
+  .card-img img { max-width: 100%; max-height: 90mm; }
+  .blk, .card-img, .card-h, .grid2, .chap-intro { break-inside: avoid; page-break-inside: avoid; }
+  .card-h { break-after: avoid; page-break-after: avoid; }
+  .card.compact .card-img img { max-height: 70mm; }
+  .card-b { padding: 4px 14px 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .blk { border-radius: 7px; padding: 6px 10px; margin-top: 8px; font-size: 10.2pt; line-height: 1.75; }
+  .blk h5 { margin: 0 0 3px; font-size: 10.4pt; }
+  .blk p { margin: 2px 0; text-align: justify; }
+  .blk ul { margin: 2px 0; padding-right: 18px; }
+  .why { background: #eef5ff; border-right: 4px solid #257de0; } .why h5 { color: #1757ac; }
+  .how { background: #f6f1fc; border-right: 4px solid #7a4bb0; } .how h5 { color: #5b2f8a; }
+  .shows { background: #fbf7ef; border-right: 4px solid #d08a1c; } .shows h5 { color: #8a5a0f; }
+  .nums { background: #f7f8fa; border-right: 4px solid #8a8a8a; } .nums h5 { color: #3d4a57; }
+  .take { background: #eefaf0; border-right: 4px solid #2e9a4a; } .take h5 { color: #1d6b33; }
+  .nums table { margin: 4px 0; font-size: 9.4pt; }
+  .toc2 { width: 100%; border-collapse: collapse; font-size: 10.6pt; }
+  .toc2 td { border: none; border-bottom: 1px dotted #c3ccd6; padding: 3px 4px; text-align: right; }
+  .toc2 td.pg { text-align: left; width: 14mm; color: #257de0; font-weight: 700; direction: ltr; }
+  .toc2 tr.p td { background: #e9f1fb; font-weight: 700; color: #12355b; border-bottom: none; padding-top: 6px; }
+  .toc2 td.sub { padding-right: 22px; }
+  .mk { position: absolute; font-size: 1px; color: #fff; line-height: 1px; }
+  .legend-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0; }
+  .sw { display: inline-block; width: 22px; height: 10px; border-radius: 2px; vertical-align: middle; margin-left: 5px; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <h1>التحكم بمساعدة الذكاء الاصطناعي في تنظيم سكر الدم</h1>
+  <p class="sub" style="text-align:center">دراسة مقارنة بين المتحكم التقليدي PID والمتحكم بالمنطق الضبابي (Fuzzy Logic)<br>على نموذج محاكاة لمريض السكري من النوع الأول</p>
+  <p class="en">AI-Assisted Control of Blood Glucose Regulation: A Comparative Study Between Classical PID Control and Fuzzy Logic Control</p>
+  <p style="text-align:center; margin-top:18mm">تقرير شرح شامل للمشروع: الفكرة، والأبحاث السابقة، والنموذج الرياضي، والكود، والتجارب، والرسوم البيانية، والنتائج</p>
+  <p style="text-align:center" class="muted">ديسمبر 2026 · فرع المستودع <code>research-simulation</code></p>
+  <div class="box warn" style="margin-top:22mm; text-align:right">
+    <b>تنبيه مهم:</b> هذا المشروع <b>محاكاة بحثية فقط</b> على مرضى افتراضيين (معادلات رياضية). ليس جهازًا طبيًا، ولم يُختبر سريريًا، ولا يجوز استخدامه لتحديد جرعات إنسولين حقيقية أو علاج مرضى أو التحكم في مضخات إنسولين حقيقية.
+  </div>
+</section>
+<section class="chapter"><span class="mk">@@G@@</span><h1>دليل قراءة التقرير</h1>
+<h3>أجزاء التقرير</h3>
+<table>
+<tr><th>الجزء</th><th>المحتوى</th></tr>
+<tr><td>الأول: الفكرة والخلفية</td><td class="r">ملخص المشروع، والخلفية الطبية، والبنكرياس الاصطناعي، وسؤال البحث، والأبحاث السابقة.</td></tr>
+<tr><td>الثاني: النموذج والكود</td><td class="r">النموذج البيولوجي ومعادلاته، وبنية الكود، وطبقة الأمان.</td></tr>
+<tr><td>الثالث: المتحكمان والضبط والتقييم</td><td class="r">PID، والمنطق الضبابي، والضبط العادل، والمقاييس وطريقة صنع الرسوم.</td></tr>
+<tr><td>الرابع: التجارب والرسوم البيانية</td><td class="r">تصميم التجارب، ثم كل تجربة مع رسومها مشروحة رسمًا رسمًا.</td></tr>
+<tr><td>الخامس: الخلاصة والمناقشة</td><td class="r">الفرضيات، والقيود، والتحقق، والمخرجات، وأسئلة المناقشة، والمصطلحات، والمراجع.</td></tr>
+</table>
+<h3>كيف تقرأ بطاقات الرسوم البيانية؟</h3>
+<p>كل رسم بياني في التقرير معروض في بطاقة بالترتيب نفسه:</p>
+<div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>الغرض من الرسم ولماذا اخترنا هذا النوع بالذات.</p></div>
+<div class="blk how"><h5>كيف تقرؤه؟</h5><p>معنى المحاور والألوان والعلامات.</p></div>
+<div class="blk shows"><h5>ماذا يُظهر؟</h5><p>الملاحظات الأساسية التي نراها في الرسم.</p></div>
+<div class="blk nums"><h5>الأرقام الرئيسية</h5><p>الأرقام الدقيقة من ملفات النتائج.</p></div>
+<div class="blk take"><h5>الخلاصة</h5><p>الرسالة التي يجب أن تخرج بها من الرسم.</p></div>
+<h3>رموز الألوان</h3>
+<div class="legend-row"><span><span class="sw" style="background:#257de0"></span>PID</span><span><span class="sw" style="background:#f47230"></span>المتحكم الضبابي</span><span><span class="sw" style="background:#8a8a8a"></span>الحلقة المفتوحة (دون تحكم)</span></div>
+<p class="muted">كل الأرقام في هذا التقرير مأخوذة من ملفات النتائج في المجلد <code>results/</code>، وهي نتائج محاكاة على مرضى افتراضيين.</p>
+</section>
+<section class="chapter"><h1>المحتويات</h1><table class="toc2"><tr><td>دليل قراءة التقرير</td><td class="pg">@@PG_G@@</td></tr><tr class="p"><td>الجزء الأول: الفكرة والخلفية</td><td class="pg">@@PG_P1@@</td></tr><tr><td>1. ملخص المشروع في صفحة واحدة</td><td class="pg">@@PG_C01@@</td></tr><tr><td>2. الخلفية الطبية: ما مشكلة السكري من النوع الأول؟</td><td class="pg">@@PG_C02@@</td></tr><tr><td>3. البنكرياس الاصطناعي ومشكلة التحكم</td><td class="pg">@@PG_C03@@</td></tr><tr><td>4. سؤال البحث والفرضيات</td><td class="pg">@@PG_C04@@</td></tr><tr><td>5. الأبحاث السابقة (مراجعة الأدبيات) والفجوة البحثية</td><td class="pg">@@PG_C05@@</td></tr><tr class="p"><td>الجزء الثاني: النموذج والكود</td><td class="pg">@@PG_P2@@</td></tr><tr><td>6. النموذج البيولوجي: نموذج Hovorka</td><td class="pg">@@PG_C06@@</td></tr><tr><td>7. بنية الكود: شرح كل ملف ووظيفته</td><td class="pg">@@PG_C07@@</td></tr><tr><td>8. طبقة الأمان المشتركة</td><td class="pg">@@PG_C08@@</td></tr><tr class="p"><td>الجزء الثالث: المتحكمان والضبط والتقييم</td><td class="pg">@@PG_P3@@</td></tr><tr><td>9. المتحكم PID بالتفصيل</td><td class="pg">@@PG_C09@@</td></tr><tr><td>10. المتحكم بالمنطق الضبابي بالتفصيل</td><td class="pg">@@PG_C10@@</td></tr><tr><td>11. الضبط العادل للمتحكمين</td><td class="pg">@@PG_C11@@</td></tr><tr><td>12. مقاييس التقييم وطريقة صنع الرسوم</td><td class="pg">@@PG_C12@@</td></tr><tr class="p"><td>الجزء الرابع: التجارب والرسوم البيانية</td><td class="pg">@@PG_P4@@</td></tr><tr><td>13. التجارب الست E1–E6</td><td class="pg">@@PG_C13@@</td></tr><tr><td>14. E1: التصحيح من سكر مرتفع دون وجبات</td><td class="pg">@@PG_C14@@</td></tr><tr><td>15. E2: السيناريو الرئيسي، ثلاث وجبات غير معلنة</td><td class="pg">@@PG_C15@@</td></tr><tr><td>16. E3: تنويعات الوجبات</td><td class="pg">@@PG_C16@@</td></tr><tr><td>17. E4: ضوضاء الحساس</td><td class="pg">@@PG_C17@@</td></tr><tr><td>18. E5: اختلاف المرضى</td><td class="pg">@@PG_C18@@</td></tr><tr><td>19. E6: الاضطرابات المفاجئة</td><td class="pg">@@PG_C19@@</td></tr><tr><td>20. الصورة الكاملة عبر كل التجارب</td><td class="pg">@@PG_C20@@</td></tr><tr class="p"><td>الجزء الخامس: الخلاصة والمناقشة</td><td class="pg">@@PG_P5@@</td></tr><tr><td>21. الفرضيات: ماذا ثبت وماذا لم يثبت؟</td><td class="pg">@@PG_C21@@</td></tr><tr><td>22. القيود العلمية والاعتبارات الأخلاقية</td><td class="pg">@@PG_C22@@</td></tr><tr><td>23. الاختبارات والتحقق وإعادة إنتاج النتائج</td><td class="pg">@@PG_C23@@</td></tr><tr><td>24. الدفاتر (Notebooks) ومخرجات المشروع</td><td class="pg">@@PG_C24@@</td></tr><tr><td>25. أسئلة متوقعة في المناقشة مع إجاباتها</td><td class="pg">@@PG_C25@@</td></tr><tr><td>26. قاموس المصطلحات</td><td class="pg">@@PG_C26@@</td></tr><tr><td>27. المراجع</td><td class="pg">@@PG_C27@@</td></tr></table></section>
+<section class="chapter"><h1>قائمة الرسوم البيانية</h1><p>كل رسم معروض في بطاقة تشرح لماذا استخدمناه، وكيف نقرؤه، وماذا يُظهر.</p><table class="toc2"><tr><td class="sub">الشكل 1: دوال الانتماء في المتحكم الضبابي</td><td class="pg">@@PG_F01@@</td></tr><tr><td class="sub">الشكل 2: سطح التحكم الضبابي</td><td class="pg">@@PG_F02@@</td></tr><tr><td class="sub">الشكل 3: تقارب الضبط عبر الأجيال</td><td class="pg">@@PG_F03@@</td></tr><tr><td class="sub">الشكل 4: E1: التصحيح من 10 ملمول/لتر دون وجبات</td><td class="pg">@@PG_F04@@</td></tr><tr><td class="sub">الشكل 5: E2: سكر الدم والإنسولين خلال يوم بثلاث وجبات غير معلنة</td><td class="pg">@@PG_F05@@</td></tr><tr><td class="sub">الشكل 6: E2: خطأ التتبع عبر الزمن</td><td class="pg">@@PG_F06@@</td></tr><tr><td class="sub">الشكل 7: E2: مقارنة المقاييس الخمسة الرئيسية</td><td class="pg">@@PG_F07@@</td></tr><tr><td class="sub">الشكل 8: E3: ملخص سيناريوهات الوجبات الستة</td><td class="pg">@@PG_F08@@</td></tr><tr><td class="sub">الشكل 9: E3: وجبات صغيرة (30/40/50 غرامًا)</td><td class="pg">@@PG_F09@@</td></tr><tr><td class="sub">الشكل 10: E3: وجبات كبيرة (80/100/110 غرامًا)</td><td class="pg">@@PG_F10@@</td></tr><tr><td class="sub">الشكل 11: E3: وجبة خفيفة متأخرة (40 غرامًا عند 22:00)</td><td class="pg">@@PG_F11@@</td></tr><tr><td class="sub">الشكل 12: E3: تخطي الغداء</td><td class="pg">@@PG_F12@@</td></tr><tr><td class="sub">الشكل 13: E3: جرعة وجبة معلنة (1.7 وحدة لكل 10 غرامات)</td><td class="pg">@@PG_F13@@</td></tr><tr><td class="sub">الشكل 14: E3: نصف الجرعة (تحليل لاحق استكشافي)</td><td class="pg">@@PG_F14@@</td></tr><tr><td class="sub">الشكل 15: E4: أثر ضوضاء الحساس (30 تشغيلًا مزدوجًا لكل مستوى)</td><td class="pg">@@PG_F15@@</td></tr><tr><td class="sub">الشكل 16: E5: أثر حساسية المريض للإنسولين</td><td class="pg">@@PG_F16@@</td></tr><tr><td class="sub">الشكل 17: E5: مجموعة من 30 مريضًا افتراضيًا</td><td class="pg">@@PG_F17@@</td></tr><tr><td class="sub">الشكل 18: E6: الاضطرابات المفاجئة</td><td class="pg">@@PG_F18@@</td></tr><tr><td class="sub">الشكل 19: الصورة الكاملة: توزيع الوقت على نطاقات السكر</td><td class="pg">@@PG_F19@@</td></tr></table></section>
+<section class="part"><span class="mk">@@P1@@</span><div class="pn">الجزء الأول</div><h1>الفكرة والخلفية</h1><div class="bar"></div><ul><li>ملخص المشروع</li><li>الخلفية الطبية</li><li>البنكرياس الاصطناعي</li><li>سؤال البحث والفرضيات</li><li>الأبحاث السابقة</li></ul></section>
+<section class="chapter"><span class="mk">@@C01@@</span><h1>1. ملخص المشروع في صفحة واحدة</h1><div class="chap-intro"><b>في هذا الفصل:</b> الفكرة، والطريقة، وأهم النتائج باختصار.</div>
+<p><b>ماذا فعلنا؟</b> بنينا محاكاة حاسوبية لجسم مريض بالسكري من النوع الأول، ثم بنينا "عقلين" مختلفين يقرران كل خمس دقائق كمية الإنسولين التي تضخها المضخة اعتمادًا على قراءة حساس السكر: الأول متحكم <b>PID</b> الكلاسيكي المعروف في الهندسة، والثاني متحكم <b>بالمنطق الضبابي</b> يعمل بقواعد شبيهة بتفكير الطبيب مثل: "إذا كان السكر مرتفعًا ويرتفع بسرعة فزِد الإنسولين".</p>
+<p><b>لماذا؟</b> لنجيب بإنصاف عن سؤال: أيّ الأسلوبين أفضل في إبقاء السكر ضمن النطاق الآمن، وفي تجنّب هبوط السكر الخطير، عند الوجبات والضوضاء في الحساس واختلاف المرضى والأعطال المفاجئة؟</p>
+<p><b>كيف ضمنّا العدالة؟</b> المتحكمان يعملان على النموذج نفسه والمريض نفسه والوجبات نفسها والحساس نفسه وطبقة الأمان نفسها، وضُبط كلٌّ منهما بالخوارزمية نفسها وبالعدد نفسه من عمليات المحاكاة (780 محاكاة لكل منهما) على يوم تدريب منفصل لم يُستخدم أبدًا في الاختبار.</p>
+<div class="box key">
+<b>أهم النتائج (داخل المحاكاة فقط):</b>
+<ul>
+  <li>الوقت ضمن النطاق 3.9–10 ملمول/لتر كان متقاربًا: <span class="pid">PID 57.3%</span> مقابل <span class="fz">الضبابي 60.1%</span>، مقارنةً بـ <span class="ol">31.9%</span> بدون أي متحكم.</li>
+  <li>المتحكم الضبابي سبّب هبوطًا أقل في السكر في 16 حالة من 25، وPID في 5 حالات فقط. في سيناريو الوجبات الرئيسي: الوقت تحت 3.9 كان <span class="pid">14.6%</span> مقابل <span class="fz">10.8%</span>، وتحت 3.0 كان <span class="pid">5.9%</span> مقابل <span class="fz">1.0%</span>.</li>
+  <li>في المقابل، PID أبقى السكر المرتفع أقل قليلًا في 21 حالة من 25، والمتحكم الضبابي أعطى إنسولينًا أكثر سلاسة في جميع الحالات الـ25.</li>
+  <li>تختفي أفضلية المتحكم الضبابي مع الوجبات الكبيرة، والمرضى الأكثر حساسية للإنسولين، وضوضاء الحساس العالية.</li>
+  <li>لا يوجد متحكم آمن وحده: كلاهما تجاوز الحدّ السريري المقبول للهبوط (أقل من 4% من اليوم) عندما لا يُعلَن عن الوجبات مسبقًا.</li>
+</ul>
+</div>
+<p><b>الخلاصة:</b> لا نستطيع القول إن المنطق الضبابي "أفضل" مطلقًا. ما تُظهره البيانات هو مقايضة: هبوط أقل وتحكم أنعم مقابل ارتفاع أكثر بقليل، مع وقت ضمن النطاق متقارب. والدرس الأكبر أن <b>تأخر امتصاص الإنسولين</b> (حوالي ساعة) هو العائق الأساسي، أكثر من نوع المتحكم نفسه.</p>
+</section>
+<section class="chapter"><span class="mk">@@C02@@</span><h1>2. الخلفية الطبية: ما مشكلة السكري من النوع الأول؟</h1><div class="chap-intro"><b>في هذا الفصل:</b> ما السكري من النوع الأول، ولماذا يصعب التحكم في السكر، ووحدات القياس، وحساس السكر المستمر.</div>
+<p>في الجسم السليم، يفرز البنكرياس هرمون <b>الإنسولين</b> تلقائيًا عند ارتفاع سكر الدم (الجلوكوز) بعد الأكل، فيساعد الخلايا على امتصاص الجلوكوز ويمنع الكبد من إنتاج المزيد، فيعود السكر إلى مستواه الطبيعي (تقريبًا 4–7 ملمول/لتر).</p>
+<p>في <b>السكري من النوع الأول</b> يهاجم جهاز المناعة خلايا بيتا في البنكرياس فيتوقف إنتاج الإنسولين تمامًا. لذلك يجب على المريض أخذ الإنسولين من الخارج طوال حياته، بالحقن أو بمضخة إنسولين تحت الجلد.</p>
+<h3>لماذا هذا صعب؟</h3>
+<ul>
+  <li><b>نقص الإنسولين → ارتفاع السكر (Hyperglycaemia):</b> يضرّ على المدى الطويل بالعيون والكلى والأعصاب والقلب.</li>
+  <li><b>زيادة الإنسولين → هبوط السكر (Hypoglycaemia):</b> خطير خلال دقائق؛ قد يسبب الدوخة وفقدان الوعي وأحيانًا الوفاة.</li>
+  <li>المخاطر <b>غير متماثلة</b>: الهبوط أخطر فورًا من الارتفاع، لذلك يجب أن يكون المتحكم حذرًا جدًا عند الاقتراب من القيم المنخفضة.</li>
+</ul>
+<h3>وحدات القياس</h3>
+<p>نستخدم في المشروع وحدة <b>ملمول/لتر (mmol/L)</b>. للتحويل إلى ملغ/ديسيلتر (mg/dL) نضرب في 18 تقريبًا: فمثلًا 3.9 ملمول/لتر ≈ 70 ملغ/دل، و10 ملمول/لتر ≈ 180 ملغ/دل. ويُقاس الإنسولين بالوحدات (U)، ومعدل الضخ بوحدة/ساعة (U/h).</p>
+<h3>الحساس المستمر للسكر (CGM)</h3>
+<p>الحساس المستمر (Continuous Glucose Monitor) يقيس السكر كل 5 دقائق تقريبًا، لكنه يقيس السكر في <b>السائل بين الخلايا تحت الجلد</b> وليس في الدم مباشرة، لذلك تتأخر قراءته عن سكر الدم الحقيقي ببضع دقائق (حوالي 10 دقائق في نموذجنا)، كما أن فيها <b>ضوضاء</b> (أخطاء عشوائية) وقد تنقطع أحيانًا.</p>
+</section>
+<section class="chapter"><span class="mk">@@C03@@</span><h1>3. البنكرياس الاصطناعي ومشكلة التحكم</h1><div class="chap-intro"><b>في هذا الفصل:</b> كيف يعمل البنكرياس الاصطناعي، والأسباب الثلاثة التي تجعل التحكم صعبًا.</div>
+<p>البنكرياس الاصطناعي (نظام الحلقة المغلقة Closed-Loop) يربط ثلاثة أجزاء: <b>حساس CGM</b> يقرأ السكر، ثم <b>خوارزمية تحكم</b> تحسب معدل الإنسولين، ثم <b>مضخة</b> تضخه تحت الجلد. تتكرر هذه الدورة كل 5 دقائق دون تدخل المريض. هذه الأنظمة مستخدمة سريريًا اليوم (Boughton &amp; Hovorka 2021).</p>
+<div class="eq">المريض (النموذج) → حساس CGM (ضوضاء، انقطاع) → فحص الأمان → المتحكم (PID أو ضبابي) → حدود الأمان → المضخة → المريض</div>
+<h3>لماذا التحكم صعب هنا؟ ثلاثة أسباب</h3>
+<ol>
+  <li><b>التأخير الكبير:</b> الإنسولين المحقون تحت الجلد يحتاج حوالي ساعة ليُمتص ويعمل. أي أن الإنسولين الذي نعطيه الآن يؤثر بعد أن تكون الوجبة قد امتُصّت، وهذا يسبب ظاهرة <b>تراكم الإنسولين (insulin stacking)</b>: المتحكم يرى السكر ما زال مرتفعًا فيضيف المزيد، ثم يعمل كل هذا الإنسولين معًا لاحقًا فيهبط السكر.</li>
+  <li><b>تأخر الحساس وضوضاؤه:</b> القراءة متأخرة وغير دقيقة تمامًا.</li>
+  <li><b>عدم التماثل:</b> لا يمكن "سحب" الإنسولين بعد ضخه؛ أقصى ما يمكن هو إيقاف المضخة (الإنسولين لا يمكن أن يكون سالبًا).</li>
+</ol>
+<p class="box note"><b>تشبيه مبسط:</b> كأنك تقود سفينة لا تستجيب الدفة فيها إلا بعد ساعة. إن أدرت الدفة بقوة كلما رأيت السفينة منحرفة، ستنحرف لاحقًا بشدة في الاتجاه المعاكس.</p>
+<h3>الوجبات "غير المعلنة"</h3>
+<p>في معظم تجاربنا <b>لا يُخبَر</b> المتحكم بالوجبات مسبقًا (Unannounced meals)، فيكتشف الوجبة فقط عندما يبدأ السكر بالارتفاع. هذا أصعب سيناريو للمتحكم، واخترناه لأنه يختبر قدرة المتحكم وحده دون مساعدة من المريض.</p>
+</section>
+<section class="chapter"><span class="mk">@@C04@@</span><h1>4. سؤال البحث والفرضيات</h1><div class="chap-intro"><b>في هذا الفصل:</b> سؤال البحث النهائي، والأهداف، والفرضيات الأربع.</div>
+<div class="box key"><b>سؤال البحث النهائي:</b> داخل نموذج Hovorka للسكري من النوع الأول، ومع قيود أمان متطابقة وجهد ضبط متساوٍ، كيف يقارن متحكم ضبابي من نوع Mamdani يستخدم مستوى السكر واتجاه تغيره بمتحكم PID، من حيث: الوقت ضمن النطاق، والتعرض للهبوط والارتفاع، وخطأ التتبع، وجهد التحكم، تحت اضطرابات الوجبات، وضوضاء الحساس، واختلاف المرضى، والاضطرابات المفاجئة؟</div>
+<h3>الأهداف</h3>
+<ol>
+  <li>اختيار نموذج بيولوجي موثوق ومنشور علميًا وتطبيقه والتحقق منه.</li>
+  <li>تصميم متحكم PID ومتحكم ضبابي بشكل صحيح ومبرّر.</li>
+  <li>ضبط المتحكمين بطريقة عادلة تمامًا.</li>
+  <li>إجراء ست تجارب تغطي الحالات المهمة، وتقييمها بمقاييس سريرية متفق عليها دوليًا.</li>
+  <li>تقديم النتائج بأمانة، بما فيها النتائج التي لا تصب في صالح أي متحكم.</li>
+</ol>
+<h3>الفرضيات (وُضعت قبل إجراء التجارب)</h3>
+<table>
+<tr><th>الرمز</th><th>الفرضية</th></tr>
+<tr><td>H1</td><td class="r">الفرق في الوقت ضمن النطاق بين المتحكمين في سيناريو الوجبات الرئيسي (E2) لن يتجاوز 5 نقاط مئوية.</td></tr>
+<tr><td>H2</td><td class="r">المتحكم الضبابي سيقلل الوقت تحت النطاق (الهبوط) مقارنة بـ PID عند الوجبات.</td></tr>
+<tr><td>H3</td><td class="r">تذبذب إشارة التحكم في PID سيزداد مع ضوضاء الحساس أكثر من المتحكم الضبابي.</td></tr>
+<tr><td>H4</td><td class="r">أداء المتحكمين كليهما سيسوء عندما تختلف حساسية المريض للإنسولين عن المريض الذي ضُبطا عليه.</td></tr>
+</table>
+</section>
+<section class="chapter"><span class="mk">@@C05@@</span><h1>5. الأبحاث السابقة (مراجعة الأدبيات) والفجوة البحثية</h1><div class="chap-intro"><b>في هذا الفصل:</b> الأبحاث الـ14 التي اعتمدنا عليها، وما قدمه كل منها، والفجوة البحثية.</div>
+<p>جمعنا <b>14 مرجعًا</b> وتحققنا من كل واحد منها (العنوان، المؤلفين، المجلة، السنة، رقم DOI) عبر قواعد بيانات Europe PMC وCrossref، ولم نخترع أي مرجع. قرأنا بحث Wilinska 2010 كاملًا لأنه مفتوح الوصول، أما الباقي فقرأنا ملخصاته فقط لأن نصوصها الكاملة مدفوعة، وهذا موثّق في ملف <code>research/literature_review.md</code>.</p>
+
+<h3>أ. نماذج المحاكاة</h3>
+<table>
+<tr><th>المرجع</th><th>ماذا قدّم</th><th>علاقته بمشروعنا</th></tr>
+<tr><td>Bergman 1979</td><td class="r">"النموذج الأدنى" (Minimal Model) لتقدير حساسية الإنسولين من اختبار تحمّل الجلوكوز الوريدي.</td><td class="r">نموذج بسيط جدًا: لا يحتوي على امتصاص الإنسولين تحت الجلد ولا تأخر الحساس، لذلك لم نختره.</td></tr>
+<tr><td>Hovorka 2004</td><td class="r">نموذج كامبريدج للسكري من النوع الأول، صُمم للتحكم التنبؤي مع إنسولين تحت الجلد ووجبات.</td><td class="r"><b>النموذج الذي اخترناه.</b></td></tr>
+<tr><td>Wilinska 2010</td><td class="r">نشر المعادلات الكاملة لنموذج Hovorka وقيم المعاملات وتوزيعاتها، وأظهر أن النموذج يعيد إنتاج دراسة سريرية ليلية.</td><td class="r">مصدر كل معاملات النموذج ومعادلاته في كودنا.</td></tr>
+<tr><td>Dalla Man 2007، Kovatchev 2009، Dalla Man 2014</td><td class="r">محاكي UVA/Padova، المقبول من إدارة الغذاء والدواء الأمريكية (FDA) بديلًا عن التجارب على الحيوانات قبل السريرية.</td><td class="r">لم نستخدمه لأن مجموعة مرضاه الافتراضيين المعتمدة تتطلب ترخيصًا مدفوعًا.</td></tr>
+</table>
+
+<h3>ب. أبحاث متحكم PID</h3>
+<table>
+<tr><th>المرجع</th><th>الملخص</th></tr>
+<tr><td>Steil 2006</td><td class="r">تجربة سريرية لحلقة مغلقة آلية بالكامل بمتحكم من نوع PID على 10 بالغين. الوقت ضمن 70–180 ملغ/دل كان 75% مقابل 63% في الحلقة المفتوحة، دون هبوط شديد.</td></tr>
+<tr><td>Marchetti 2008</td><td class="r">اختبر استراتيجيات PID محسّنة على نموذج Hovorka نفسه: تبديل عند الوجبات، ونقطة ضبط متغيرة، ومرشحات للضوضاء والمشتقة. أوصى بترشيح المشتقة عند وجود ضوضاء، وهو ما طبقناه.</td></tr>
+<tr><td>Shenbagam 2024</td><td class="r">متحكم PID ذو رتبة كسرية (FOPID) مضبوط بالخوارزمية الجينية على نموذج Stolwijk–Hardy (محاكاة).</td></tr>
+</table>
+
+<h3>ج. أبحاث المنطق الضبابي</h3>
+<table>
+<tr><th>المرجع</th><th>الملخص</th></tr>
+<tr><td>Atlas 2010</td><td class="r">نظام MD-Logic: منطق ضبابي يحاكي تفكير مقدّمي الرعاية، جُرّب سريريًا على 7 بالغين.</td></tr>
+<tr><td>Mauseth 2013</td><td class="r">متحكم ضبابي مع وجبات غير معلنة: أكمل 7 من 10 مشاركين، وسُحب اثنان بسبب الهبوط. قضى من أكملوا التجربة 76% من اليوم بين 70 و200 ملغ/دل. يوضح أن الهبوط هو نقطة الضعف الرئيسية للتحكم التفاعلي، وهو ما رأيناه أيضًا.</td></tr>
+<tr><td>Elhoushy 2024</td><td class="r">متحكم ضبابي من النوع الثاني (Type-2) محسّن بخوارزميات تحسين، على نموذج Bergman موسّع (محاكاة).</td></tr>
+</table>
+
+<h3>د. مراجع داعمة</h3>
+<ul>
+  <li><b>Battelino 2019:</b> الإجماع الدولي حول "الوقت ضمن النطاق" (Time in Range). منه أخذنا حدود 3.9 و3.0 و10.0 و13.9 ملمول/لتر والأهداف السريرية، مثل أن يكون الوقت تحت 3.9 أقل من 4%.</li>
+  <li><b>Boughton 2021:</b> مراجعة لأنظمة الحلقة المغلقة الحديثة المستخدمة سريريًا.</li>
+</ul>
+
+<h3>الفجوة البحثية</h3>
+<p>في الدراسات التي راجعناها، كانت مقارنات المنطق الضبابي مع PID في المحاكاة تستخدم غالبًا نماذج مبسطة (من نوع Bergman) بلا امتصاص تحت الجلد ولا تأخر حساس، ولم توضح ملخصاتها هل حصل المتحكم المرجعي (PID) على الجهد نفسه في الضبط، وكانت النتائج تُعرض كأخطاء تتبع رياضية بدلًا من المقاييس السريرية المتفق عليها. <b>مساهمتنا منهجية:</b> مقارنة عادلة وقابلة لإعادة الإنتاج على نموذج مخصص للسكري من النوع الأول، بمقاييس سريرية. لم نُجرِ مراجعة منهجية شاملة، لذلك لا ندّعي أنه لا توجد أي دراسة غطت هذه النقاط.</p>
+</section>
+<section class="part"><span class="mk">@@P2@@</span><div class="pn">الجزء الثاني</div><h1>النموذج والكود</h1><div class="bar"></div><ul><li>النموذج البيولوجي (Hovorka)</li><li>بنية الكود</li><li>طبقة الأمان</li></ul></section>
+<section class="chapter"><span class="mk">@@C06@@</span><h1>6. النموذج البيولوجي: نموذج Hovorka</h1><div class="chap-intro"><b>في هذا الفصل:</b> المعادلات الإحدى عشرة، والمعاملات، وكيف تحققنا من صحة التنفيذ.</div>
+<p>النموذج مجموعة من <b>11 معادلة تفاضلية عادية (ODEs)</b> تصف كيف تتغير 11 "حالة" (كميات) في الجسم مع الزمن. كل الكميات محسوبة لكل كيلوغرام من وزن الجسم. نقسم النموذج إلى خمسة أجزاء فرعية:</p>
+
+<h3>6.1 امتصاص الإنسولين تحت الجلد والإنسولين في البلازما</h3>
+<div class="eq">dS₁/dt = u − kₐ·S₁ &nbsp;&nbsp;|&nbsp;&nbsp; dS₂/dt = kₐ·(S₁ − S₂) &nbsp;&nbsp;|&nbsp;&nbsp; dI/dt = kₐ·S₂ / V<sub>I</sub> − kₑ·I</div>
+<p><b>الشرح:</b> <span class="ltr">u</span> هو معدل ضخ الإنسولين (المُدخل الذي يتحكم فيه المتحكم). يمر الإنسولين عبر "حجرتين" تحت الجلد <span class="ltr">S₁</span> ثم <span class="ltr">S₂</span> قبل أن يصل إلى الدم <span class="ltr">I</span>. المعامل <span class="ltr">kₐ = 0.018</span> في الدقيقة، أي أن الزمن المميز للامتصاص <span class="ltr">1/kₐ ≈ 55</span> دقيقة، وهذا هو مصدر التأخير الكبير. <span class="ltr">kₑ</span> هو معدل التخلص من الإنسولين.</p>
+
+<h3>6.2 تأثيرات الإنسولين الثلاثة</h3>
+<div class="eq">dx<sub>i</sub>/dt = −k<sub>bi</sub>·x<sub>i</sub> + k<sub>bi</sub>·S<sub>I,i</sub>·I &nbsp;&nbsp;&nbsp; (i = 1, 2, 3)</div>
+<p>للإنسولين ثلاثة تأثيرات منفصلة، كل منها يتأخر عن الإنسولين في الدم:</p>
+<ul>
+  <li><span class="ltr">x₁</span>: نقل الجلوكوز من الدم إلى الأنسجة (حساسيته <span class="ltr">S<sub>IT</sub></span>).</li>
+  <li><span class="ltr">x₂</span>: استهلاك الجلوكوز في الأنسجة (حساسيته <span class="ltr">S<sub>ID</sub></span>).</li>
+  <li><span class="ltr">x₃</span>: كبح إنتاج الكبد للجلوكوز (حساسيته <span class="ltr">S<sub>IE</sub></span>).</li>
+</ul>
+
+<h3>6.3 حركية الجلوكوز</h3>
+<div class="eq">dQ₁/dt = −[F₀₁<sup>c</sup>/(V<sub>G</sub>·G) + x₁]·Q₁ + k₁₂·Q₂ − F<sub>R</sub> + max(0, EGP₀·(1 − x₃)) + U<sub>G</sub></div>
+<div class="eq">dQ₂/dt = x₁·Q₁ − (k₁₂ + x₂)·Q₂ &nbsp;&nbsp;&nbsp;&nbsp; G = Q₁ / V<sub>G</sub></div>
+<p><b>الشرح:</b> <span class="ltr">Q₁</span> كمية الجلوكوز في الدم (الحجرة التي نقيسها)، و<span class="ltr">Q₂</span> الجلوكوز في الأنسجة. التركيز في الدم <span class="ltr">G</span> هو ما نريد التحكم فيه. المصطلحات:</p>
+<ul>
+  <li><span class="ltr">F₀₁<sup>c</sup></span>: استهلاك الجهاز العصبي للجلوكوز (لا يعتمد على الإنسولين)، ويقل عند انخفاض السكر جدًا.</li>
+  <li><span class="ltr">EGP₀·(1 − x₃)</span>: إنتاج الكبد للجلوكوز، ويقل كلما زاد تأثير الإنسولين <span class="ltr">x₃</span>، ولا يصبح سالبًا.</li>
+  <li><span class="ltr">F<sub>R</sub> = R<sub>cl</sub>·(G − R<sub>thr</sub>)·V<sub>G</sub></span>: إخراج الكلى للجلوكوز عندما يتجاوز السكر 9 ملمول/لتر.</li>
+  <li><span class="ltr">U<sub>G</sub></span>: الجلوكوز القادم من الأمعاء بعد الأكل.</li>
+</ul>
+
+<h3>6.4 امتصاص الوجبة من الأمعاء</h3>
+<div class="eq">dG₁/dt = −G₁/t<sub>max</sub> + Bio·D &nbsp;|&nbsp; dG₂/dt = (G₁ − G₂)/t<sub>max</sub> &nbsp;|&nbsp; U<sub>G</sub> = G₂/t<sub>max</sub></div>
+<p><span class="ltr">D</span> معدل تناول الكربوهيدرات، و<span class="ltr">Bio = 0.95</span> نسبة ما يُمتص منها، و<span class="ltr">t<sub>max</sub> = 40</span> دقيقة زمن الامتصاص.</p>
+
+<h3>6.5 الجلوكوز تحت الجلد (ما يقيسه الحساس)</h3>
+<div class="eq">dC/dt = k<sub>a,int</sub>·(G − C)</div>
+<p>يتبع <span class="ltr">C</span> سكر الدم <span class="ltr">G</span> بتأخر زمني <span class="ltr">1/k<sub>a,int</sub> ≈ 11</span> دقيقة. <b>المتحكم يرى C فقط (مع الضوضاء)</b>، بينما نقيّم الأداء باستخدام G الحقيقي.</p>
+
+<h3>6.6 المعاملات</h3>
+<table>
+<tr><th>المعامل</th><th>القيمة</th><th>الوحدة</th><th>المعنى</th></tr>
+<tr><td class="ltr">F₀₁</td><td>0.0111</td><td class="ltr">mmol/kg/min</td><td class="r">استهلاك الجلوكوز غير المعتمد على الإنسولين</td></tr>
+<tr><td class="ltr">EGP₀</td><td>0.0169</td><td class="ltr">mmol/kg/min</td><td class="r">إنتاج الكبد عند انعدام الإنسولين</td></tr>
+<tr><td class="ltr">k₁₂</td><td>0.060</td><td class="ltr">1/min</td><td class="r">معدل الانتقال من الأنسجة إلى الدم</td></tr>
+<tr><td class="ltr">S<sub>IT</sub>, S<sub>ID</sub>, S<sub>IE</sub></td><td>18.41e-4, 5.05e-4, 0.019</td><td class="ltr">per mU/L</td><td class="r">حساسيات الإنسولين الثلاث</td></tr>
+<tr><td class="ltr">k<sub>b1</sub>, k<sub>b2</sub>, k<sub>b3</sub></td><td>0.0034, 0.056, 0.024</td><td class="ltr">1/min</td><td class="r">سرعة تفعيل كل تأثير</td></tr>
+<tr><td class="ltr">V<sub>G</sub>, V<sub>I</sub></td><td>0.15، 0.12</td><td class="ltr">L/kg</td><td class="r">حجم توزيع الجلوكوز والإنسولين</td></tr>
+<tr><td class="ltr">kₐ, kₑ</td><td>0.018، 0.14</td><td class="ltr">1/min</td><td class="r">امتصاص الإنسولين والتخلص منه</td></tr>
+<tr><td class="ltr">t<sub>max</sub>, Bio</td><td>40، 0.95</td><td class="ltr">min, –</td><td class="r">زمن امتصاص الوجبة ونسبتها الممتصة</td></tr>
+<tr><td class="ltr">k<sub>a,int</sub></td><td>0.0933</td><td class="ltr">1/min</td><td class="r">سرعة الانتقال إلى السائل تحت الجلد</td></tr>
+<tr><td class="ltr">R<sub>thr</sub>, R<sub>cl</sub></td><td>9، 0.01</td><td class="ltr">mmol/L, 1/min</td><td class="r">عتبة الكلى ومعدل إخراجها</td></tr>
+<tr><td>وزن الجسم</td><td>74.9</td><td>كغ</td><td class="r">المريض الاسمي</td></tr>
+</table>
+<p class="muted">المصدر: الجدولان 1 و2 في Wilinska 2010. كل قيمة في الكود مرفقة بمصدرها في المتغير <code>PARAMETER_SOURCES</code>.</p>
+
+<h3>6.7 تفسيرنا لخطأين مطبعيين في البحث المنشور</h3>
+<ol>
+  <li>معادلات تأثير الإنسولين المطبوعة تستخدم رمزين لثوابت المعدل، لكن البحث يعطي قيمًا لمجموعة واحدة فقط. استخدمنا ثابتًا واحدًا لكل تأثير، بحيث يساوي التأثير في حالة الاستقرار "الحساسية × الإنسولين"، وهذا هو تعريف الحساسية نفسه.</li>
+  <li>حد إنتاج الكبد مطبوع <span class="ltr">EGP₀(1 + x₃)</span>، وهذا يعني أن الإنسولين <b>يزيد</b> إنتاج الكبد، وهو عكس تعريف المعامل (حساسية <b>كبح</b> الإنتاج). لذلك استخدمنا <span class="ltr">(1 − x₃)</span>.</li>
+</ol>
+<p><b>دليل صحة التفسير:</b> بهذه المعادلات، معدل الإنسولين الأساسي اللازم لتثبيت السكر عند 6.5 ملمول/لتر هو <b>0.88 وحدة/ساعة</b>، وهو ضمن المدى المنشور في Wilinska 2010 (1.1 <span class="ltr">± 0.4</span> وحدة/ساعة).</p>
+
+<h3>6.8 الحالة الابتدائية (حالة الاستقرار)</h3>
+<p>تبدأ كل محاكاة من حالة صيام مستقرة: نبحث عدديًا (بطريقة Brent) عن مستوى الإنسولين الذي يجعل <span class="ltr">dQ₁/dt = 0</span> عند السكر المطلوب، ثم نحسب منه باقي الحالات ومعدل الضخ الأساسي (Basal) <span class="ltr">u = I·V<sub>I</sub>·kₑ</span>. تحققنا أن كل المشتقات عند هذه الحالة أصغر من <span class="ltr">10⁻¹²</span>، أي أنها صفر عمليًا.</p>
+</section>
+<section class="chapter"><span class="mk">@@C07@@</span><h1>7. بنية الكود: شرح كل ملف ووظيفته</h1><div class="chap-intro"><b>في هذا الفصل:</b> ترتيب المجلدات، ووظيفة كل ملف، وكيف تعمل حلقة المحاكاة.</div>
+<p>الكود مكتوب بلغة Python 3.12 على شكل حزمة اسمها <code>biomedical_control</code> داخل المجلد <code>src/</code>. كل الدوال موثّقة ومحددة الأنواع (Type hints)، وكل العمليات العشوائية لها بذور (Seeds) ثابتة لإعادة إنتاج النتائج. المكتبات المستخدمة كلها مجانية: NumPy وSciPy وpandas وMatplotlib وscikit-fuzzy وpytest وJupyter.</p>
+<pre>biomedical-ai-control/
+├── research/            <span class="ac">مراجعة الأدبيات، المراجع، الفجوة البحثية، اختيار النموذج، المنهجية</span>
+├── src/biomedical_control/
+│   ├── models/          <span class="ac">معاملات النموذج، المعادلات، حالة الاستقرار، المرضى الافتراضيون</span>
+│   ├── simulation/      <span class="ac">حلقة المحاكاة، الحساس والمضخة، الوجبات والاضطرابات، طبقة الأمان</span>
+│   ├── controllers/     <span class="ac">الواجهة المشتركة، PID، المتحكم الضبابي</span>
+│   ├── experiments/     <span class="ac">الضبط العادل، التجارب E1–E6، أمر التشغيل الكامل</span>
+│   ├── evaluation/      <span class="ac">المقاييس والمقارنات الإحصائية</span>
+│   └── visualization/   <span class="ac">الرسوم البيانية</span>
+├── tests/               <span class="ac">الاختبارات الآلية (96 اختبارًا)</span>
+├── notebooks/           <span class="ac">ستة دفاتر Jupyter علمية</span>
+├── results/             <span class="ac">النتائج الخام والمعالجة والجداول والرسوم</span>
+├── paper/               <span class="ac">الورقة العلمية والمراجع والأشكال</span>
+└── presentation/        <span class="ac">مخطط العرض التقديمي والملصق العلمي</span></pre>
+
+<h3>7.1 مجلد <code>models/</code></h3>
+<table>
+<tr><th>الملف</th><th>المحتوى</th></tr>
+<tr><td class="ltr">physiological_parameters.py</td><td class="r">الصنف <code>HovorkaParameters</code> (dataclass غير قابل للتعديل) يحوي كل المعاملات بوحداتها، ودالة <code>scaled_insulin_sensitivity(f)</code> لتغيير حساسية الإنسولين، والقاموس <code>PARAMETER_SOURCES</code> الذي يوثّق مصدر كل قيمة.</td></tr>
+<tr><td class="ltr">glucose_model.py</td><td class="r">الدالة <code>hovorka_rhs</code> التي تحسب المشتقات الإحدى عشرة (الطرف الأيمن للمعادلات)، والدالة <code>steady_state</code> التي تحسب حالة الاستقرار ومعدل الضخ الأساسي، وثوابت أسماء الحالات <code>STATE_NAMES</code> وفهارسها <code>IDX</code>، ودوال تحويل الوحدات.</td></tr>
+<tr><td class="ltr">patient_profiles.py</td><td class="r"><code>nominal_patient</code> (المريض الاسمي)، و<code>sensitivity_scaled_patient</code> (مريض بحساسية مضروبة في عامل)، و<code>sample_cohort</code> التي تولّد مجموعة مرضى افتراضيين بسحب عشوائي من التوزيعات المنشورة في Wilinska 2010، الجدول 2.</td></tr>
+</table>
+
+<h3>7.2 مجلد <code>simulation/</code></h3>
+<table>
+<tr><th>الملف</th><th>المحتوى</th></tr>
+<tr><td class="ltr">disturbances.py</td><td class="r">الصنفان <code>Meal</code> و<code>MealPlan</code> للوجبات، و<code>standard_test_day</code> (يوم الاختبار: 50 و70 و80 غرامًا عند 7 و12 و18)، و<code>training_day</code> (يوم التدريب: 40 و60 و75 و20 غرامًا)، ودوال تغيير الحساسية فجأة والتذبذب اليومي لمعاملات المريض.</td></tr>
+<tr><td class="ltr">sensor.py</td><td class="r"><code>CGMSensor</code>: يضيف ضوضاء بمعامل اختلاف ثابت (CV)، وانحيازًا (Bias)، وانقطاعات عشوائية، ونوافذ فقدان إشارة، ويحصر القراءة بين 2.2 و22.2 ملمول/لتر كالحساسات الحقيقية. <code>InsulinPump</code>: خطأ في الضخ وأعطال (مثل ضخ 50% فقط).</td></tr>
+<tr><td class="ltr">safety.py</td><td class="r"><code>SafetyConfig</code> و<code>SafetyLayer</code>: طبقة الأمان المشتركة (الفصل 8).</td></tr>
+<tr><td class="ltr">environment.py</td><td class="r">قلب المحاكاة: <code>simulate(...)</code> تنفذ الحلقة المغلقة كل 5 دقائق وتعيد <code>SimulationResult</code> الذي يحوي كل السلاسل الزمنية (السكر، القراءة، الإنسولين المطلوب والمُعطى، حالة الإيقاف...).</td></tr>
+</table>
+<h4>كيف تعمل حلقة المحاكاة خطوة بخطوة؟</h4>
+<ol>
+  <li>الحساس يقرأ الجلوكوز تحت الجلد <span class="ltr">C</span> ويضيف الضوضاء.</li>
+  <li>طبقة الأمان تتحقق من صلاحية القراءة (هل هي مفقودة؟ هل انقطعت لأكثر من 15 دقيقة؟).</li>
+  <li>مقدّر الاتجاه يحسب سرعة تغير السكر من آخر 20 دقيقة.</li>
+  <li>المتحكم يحسب معدل الإنسولين المطلوب.</li>
+  <li>طبقة الأمان تقيّد المعدل (حد أعلى، إيقاف عند الهبوط) وتخبر المتحكم بما سُلِّم فعلًا.</li>
+  <li>المضخة تضخ (مع خطئها أو عطلها إن وُجد).</li>
+  <li>المعادلات التفاضلية تُحل لمدة 5 دقائق بمعدل ثابت (Zero-Order Hold) باستخدام <code>scipy.integrate.solve_ivp</code> بطريقة LSODA ودقة <span class="ltr">rtol=1e-6, atol=1e-9</span>.</li>
+</ol>
+<p>محاكاة يوم كامل تستغرق حوالي 0.05 ثانية، ولهذا أمكن تشغيل آلاف عمليات المحاكاة للضبط والتجارب.</p>
+
+<h3>7.3 مجلد <code>controllers/</code></h3>
+<table>
+<tr><th>الملف</th><th>المحتوى</th></tr>
+<tr><td class="ltr">base_controller.py</td><td class="r">الصنف المجرد <code>Controller</code> بثلاث دوال: <code>reset</code> و<code>compute(t, glucose, trend, dt)</code> و<code>notify_delivered</code>. وفيه <code>TrendEstimator</code> الذي يحسب الاتجاه بانحدار المربعات الصغرى على آخر 20 دقيقة. <b>المتحكمان يستخدمان المقدّر نفسه</b>، فلا يحصل أحدهما على معلومة أفضل من الآخر.</td></tr>
+<tr><td class="ltr">pid_controller.py</td><td class="r">المتحكم PID (الفصل 9).</td></tr>
+<tr><td class="ltr">fuzzy_controller.py</td><td class="r">المتحكم الضبابي: جدول القواعد <code>RULE_TABLE</code>، وبناء النظام <code>build_fuzzy_system</code>، والاستدلال المباشر <code>direct_inference</code>، وسطح التحكم <code>control_surface</code>، والصنف <code>FuzzyController</code> (الفصل 10).</td></tr>
+</table>
+
+<h3>7.4 مجلدات <code>experiments/</code> و<code>evaluation/</code> و<code>visualization/</code></h3>
+<table>
+<tr><th>الملف</th><th>المحتوى</th></tr>
+<tr><td class="ltr">experiments/tuning.py</td><td class="r">الضبط العادل: دالة الهدف J، وحدود البحث، والخوارزمية التطورية التفاضلية، وحفظ النتيجة في JSON.</td></tr>
+<tr><td class="ltr">experiments/scenarios.py</td><td class="r">تعريف كل شروط التجارب E1–E6 (25 شرطًا).</td></tr>
+<tr><td class="ltr">experiments/common.py</td><td class="r">البذور الثلاثون الثابتة (1000–1029)، وتحميل المتحكمين المضبوطين، وتشغيل كل شرط على المتحكمين بنفس البذور، وحفظ النتائج.</td></tr>
+<tr><td class="ltr">experiments/run_all.py</td><td class="r">أمر واحد يشغّل كل شيء ويكتب الجداول والرسوم. الخيار <code>--retune</code> يعيد الضبط أيضًا.</td></tr>
+<tr><td class="ltr">evaluation/metrics.py</td><td class="r">حساب المقاييس: TIR وTBR وTAR وMAE وRMSE وزمن الاستقرار وتذبذب التحكم وغيرها، وتُجمع في <code>MetricSet</code>.</td></tr>
+<tr><td class="ltr">evaluation/comparison.py</td><td class="r">الملخصات واختبار ويلكوكسون للأزواج المرتبطة (نفس البذرة أو المريض للمتحكمين).</td></tr>
+<tr><td class="ltr">visualization/plots.py</td><td class="r">إنتاج الرسوم الـ19 بألوان ثابتة: <span class="pid">PID أزرق</span>، <span class="fz">الضبابي برتقالي</span>، <span class="ol">الحلقة المفتوحة رمادي</span>.</td></tr>
+</table>
+</section>
+<section class="chapter"><span class="mk">@@C08@@</span><h1>8. طبقة الأمان المشتركة</h1><div class="chap-intro"><b>في هذا الفصل:</b> قواعد الأمان المتطابقة للمتحكمين، مع الكود الفعلي.</div>
+<p>طبقة الأمان جزء من النظام المُحاكى، وهي <b>متطابقة تمامًا</b> للمتحكمين، وتقع بين المتحكم والمضخة:</p>
+<table>
+<tr><th>القاعدة</th><th>القيمة</th><th>المبرر</th></tr>
+<tr><td class="r">حدود الضخ</td><td>من 0 إلى 10 أضعاف المعدل الأساسي (≈ 8.8 وحدة/ساعة)</td><td class="r">افتراض تصميمي</td></tr>
+<tr><td class="r">إيقاف عند الهبوط</td><td>إيقاف إذا كانت القراءة أقل من 3.9، واستئناف عند 4.4 فأكثر</td><td class="r">حد الهبوط من المستوى الأول في إجماع 2019، مع فجوة 0.5 لمنع التذبذب بين الإيقاف والتشغيل</td></tr>
+<tr><td class="r">قراءة مفقودة</td><td>استخدام آخر قراءة لمدة أقصاها 15 دقيقة، ثم الرجوع للمعدل الأساسي</td><td class="r">افتراض تصميمي</td></tr>
+<tr><td class="r">قيمة غير صالحة من المتحكم (NaN)</td><td>الرجوع للمعدل الأساسي</td><td class="r">حماية برمجية</td></tr>
+</table>
+<p>هذا هو الكود الفعلي لدالة تقييد المعدل:</p>
+<pre>def constrain(self, requested_u_per_h: float, glucose: float | None) -> CommandDecision:
+    if glucose is not None:
+        if glucose < self.config.hypo_suspend_below:      # <span class="ac">أقل من 3.9 → إيقاف</span>
+            self._suspended = True
+        elif glucose >= self.config.resume_above:         # 4.4 <span class="ac">فأكثر → استئناف</span>
+            self._suspended = False
+    if self._suspended:
+        return CommandDecision(0.0, suspended=True, clipped=requested_u_per_h > 0)
+    if glucose is None:                                   # <span class="ac">الحساس منقطع → المعدل الأساسي</span>
+        return CommandDecision(self.basal, suspended=False, clipped=False)
+    if not np.isfinite(requested_u_per_h):                # <span class="ac">قيمة غير صالحة</span>
+        return CommandDecision(self.basal, suspended=False, clipped=True)
+    rate = float(np.clip(requested_u_per_h, 0.0, self.max_rate))
+    return CommandDecision(rate, suspended=False, clipped=rate != requested_u_per_h)</pre>
+<p class="box warn">ملاحظة: إذا كانت المضخة موقوفة بسبب الهبوط ثم انقطع الحساس، <b>تبقى موقوفة</b> ولا تعود للضخ الأساسي. وجود طبقة أمان في المحاكاة لا يجعل أي متحكم آمنًا سريريًا.</p>
+</section>
+<section class="part"><span class="mk">@@P3@@</span><div class="pn">الجزء الثالث</div><h1>المتحكمان والضبط والتقييم</h1><div class="bar"></div><ul><li>المتحكم PID</li><li>المتحكم الضبابي</li><li>الضبط العادل</li><li>المقاييس وطريقة صنع الرسوم</li></ul></section>
+<section class="chapter"><span class="mk">@@C09@@</span><h1>9. المتحكم PID بالتفصيل</h1><div class="chap-intro"><b>في هذا الفصل:</b> قانون PID، ومنع التشبع التكاملي، والقيم المضبوطة ومعناها.</div>
+<p>PID اختصار لـ Proportional–Integral–Derivative (تناسبي – تكاملي – تفاضلي). يحسب معدل الإنسولين كمجموع أربعة أجزاء:</p>
+<div class="eq">u<sub>k</sub> = u<sub>b</sub> + K<sub>p</sub>·e<sub>k</sub> + K<sub>i</sub>·Σ e<sub>j</sub>·Δt + K<sub>d</sub>·Ġ<sub>k</sub> &nbsp;&nbsp;&nbsp;&nbsp; e<sub>k</sub> = G<sub>k</sub><sup>CGM</sup> <span class="ltr">− 6.5</span></div>
+<ul>
+  <li><span class="ltr">u<sub>b</sub></span> <b>المعدل الأساسي:</b> المتحكم يضيف إليه أو يطرح منه.</li>
+  <li><b>P (التناسبي):</b> كم السكر بعيد عن الهدف الآن؟ كلما زاد الارتفاع زاد الإنسولين.</li>
+  <li><b>I (التكاملي):</b> منذ متى والسكر بعيد عن الهدف؟ يصحح الانحراف المستمر.</li>
+  <li><b>D (التفاضلي):</b> بأي سرعة يتغير السكر؟ يتفاعل مبكرًا مع بداية ارتفاع الوجبة. نستخدم الاتجاه المقاس (المرشَّح) بدل مشتقة الخطأ الخام، فلا تحدث قفزة عند تغيير الهدف ونقلل أثر الضوضاء (توصية Marchetti 2008).</li>
+</ul>
+<pre>def compute(self, t: float, glucose: float, trend: float, dt: float) -> float:
+    e = glucose - self.setpoint                 # <span class="ac">الخطأ عن الهدف</span> 6.5
+    before = self.integral
+    self.integral += e * dt                     # <span class="ac">تراكم الخطأ (الجزء I)</span>
+    self._clamp_integral()                      # <span class="ac">حصر التكامل بين</span> −basal و 5 U/h
+    self._last_increment = self.integral - before
+    self._last_error = e
+    P, I, D = self.kp * e, self.ki * self.integral, self.kd * trend
+    return self.basal_u_per_h + P + I + D</pre>
+
+<h3>منع التشبع التكاملي (Anti-windup)</h3>
+<p>إذا أوقفت طبقة الأمان المضخة أو حدّت المعدل، يستمر الجزء التكاملي بالتراكم دون فائدة، ثم يسبب جرعة زائدة لاحقًا. الحل المستخدم هو "التكامل المشروط": إذا قُيّد الخرج في الاتجاه الذي يدفع إليه الخطأ، نلغي زيادة التكامل في تلك الخطوة.</p>
+<pre>def notify_delivered(self, requested: float, delivered: float, dt: float) -> None:
+    """Conditional integration (anti-windup)."""
+    limited_high = delivered < requested - 1e-9 and self._last_error > 0
+    limited_low  = delivered > requested + 1e-9 and self._last_error < 0
+    if limited_high or limited_low:
+        self.integral -= self._last_increment   # <span class="ac">التراجع عن زيادة هذه الخطوة</span></pre>
+
+<h3>القيم المضبوطة</h3>
+<table>
+<tr><th>المعامل</th><th>القيمة</th><th>الوحدة</th><th>حدود البحث</th></tr>
+<tr><td class="ltr">K<sub>p</sub></td><td>0.0243</td><td>وحدة/ساعة لكل ملمول/لتر</td><td>0 – 4</td></tr>
+<tr><td class="ltr">K<sub>i</sub></td><td>0.000707</td><td>وحدة/ساعة لكل (ملمول/لتر·دقيقة)</td><td>0 – 0.02</td></tr>
+<tr><td class="ltr">K<sub>d</sub></td><td>34.89</td><td>وحدة/ساعة لكل (ملمول/لتر/دقيقة)</td><td>0 – 120</td></tr>
+</table>
+<p><b>تفسير القيم:</b> اختار الضبط معامل تناسب شبه معدوم ومعامل تفاضل كبيرًا، أي أن PID المضبوط <b>يتفاعل مع سرعة ارتفاع السكر لا مع مستواه</b>. السبب أن الإنسولين المعطى لمجرد أن السكر مرتفع لكنه ثابت يصل متأخرًا بعد امتصاص الوجبة فيسبب هبوطًا لاحقًا، ودالة الهدف تعاقب الهبوط بشدة. هذا اكتشاف عن طبيعة هذا النظام، وليس خطأ في البرمجة.</p>
+</section>
+<section class="chapter"><span class="mk">@@C10@@</span><h1>10. المتحكم بالمنطق الضبابي بالتفصيل</h1><div class="chap-intro"><b>في هذا الفصل:</b> المدخلات، والتطبيع، ودوال الانتماء، والقواعد الـ25، وسطح التحكم، ونتيجة الضبط.</div>
+<p>المنطق الضبابي (Fuzzy Logic) يسمح بالتعامل مع مفاهيم غير حادة مثل "مرتفع قليلًا" أو "ينخفض بسرعة"، وبكتابة قواعد لغوية كالتي يستخدمها الأطباء. استخدمنا نظام <b>Mamdani</b> عبر مكتبة scikit-fuzzy.</p>
+
+<h3>10.1 المدخلات ولماذا اخترناها</h3>
+<ul>
+  <li><b>خطأ السكر</b> <span class="ltr">e = G <span class="ltr">− 6.5</span></span>.</li>
+  <li><b>اتجاه السكر</b> <span class="ltr">Ġ</span>: سرعة التغير، وهو نفس الاتجاه الذي يستخدمه PID.</li>
+</ul>
+<p>الاتجاه هو أبكر علامة متاحة على الوجبة، ويُظهر أيضًا أن الإنسولين المعطى سابقًا بدأ يعمل (عندما ينخفض السكر). كان يمكن إضافة مدخل "الإنسولين النشط في الجسم" (Insulin-on-Board)، لكننا <b>لم نضفه</b> لأنه سيعطي المتحكم الضبابي معلومة لا يملكها PID، فتصبح المقارنة غير عادلة.</p>
+
+<h3>10.2 التطبيع (Normalisation)</h3>
+<p>نحوّل المدخلات إلى المدى من <span class="ltr">−1</span> إلى 1:</p>
+<ul>
+  <li><b>تحت الهدف:</b> يُطبَّع الخطأ بحيث يساوي <span class="ltr">−1</span> تمامًا عند <b>3.9 ملمول/لتر</b> (حد الهبوط المتفق عليه). هذا "مرساة الهبوط" ثابتة ولا تُضبط.</li>
+  <li><b>فوق الهدف:</b> <span class="ltr">e<sub>n</sub> = e / G<sub>e</sub></span>، والاتجاه <span class="ltr">r<sub>n</sub> = Ġ / G<sub>r</sub></span>.</li>
+  <li><b>الخرج</b> <span class="ltr">y ∈ [<span class="ltr">−1,</span> 1]</span> يتحول إلى إنسولين: إذا كان <span class="ltr">y &lt; 0</span> فإن <span class="ltr">u = u<sub>b</sub>(1 + y)</span> (أي تقليل حتى الإيقاف عند <span class="ltr">−1</span>)، وإذا كان <span class="ltr">y ≥ 0</span> فإن <span class="ltr">u = u<sub>b</sub> + y·G<sub>u</sub></span>. القيمة صفر تعني المعدل الأساسي بالضبط.</li>
+</ul>
+<p>المعاملات المضبوطة ثلاثة (<span class="ltr">G<sub>e</sub>, G<sub>r</sub>, G<sub>u</sub></span>)، بالعدد نفسه لمعاملات PID.</p>
+
+<h3>10.3 دوال الانتماء (Membership Functions)</h3>
+
+<div class="card compact"><span class="mk">@@F01@@</span>
+  <div class="card-h"><span class="t">الشكل 1 · دوال الانتماء في المتحكم الضبابي</span><span class="f">results/figures/fuzzy_membership_functions.png</span></div>
+  <div class="card-img"><img src="../results/figures/fuzzy_membership_functions.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لأن دوال الانتماء هي "القاموس" الذي يترجم به المتحكم الأرقام إلى كلمات مثل "مرتفع قليلًا" أو "ينخفض بسرعة". عرضها يثبت أن التقسيم متساوٍ ومتماثل وغير منحاز، وأننا لم نختر أشكالًا خاصة لتحسين النتائج.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>ثلاث لوحات: خطأ السكر المطبّع، ثم الاتجاه المطبّع، ثم الخرج. المحور الأفقي هو القيمة المطبّعة من −1 إلى 1، والعمودي درجة الانتماء من 0 إلى 1. كل لون مجموعة ضبابية (NB، NS، ZE، PS، PB، وللخرج أيضًا NM وPM).</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>كل مدخل مقسوم إلى خمس مجموعات مثلثية متساوية المسافات، مع شبه منحرف عند الطرفين.</li><li>أي قيمة تنتمي جزئيًا لمجموعتين متجاورتين، ومجموع انتمائها دائمًا 1. مثلًا خطأ 0.25 ينتمي بدرجة 0.5 إلى ZE وبدرجة 0.5 إلى PS.</li><li>للخرج سبع مجموعات، ومجاله يمتد حتى ±1.33 حتى يستطيع مركز الثقل للمجموعتين الطرفيتين أن يصل إلى ±1، أي الإيقاف التام أو أقصى زيادة.</li></ul></div>
+    
+    <div class="blk take"><h5>الخلاصة</h5><p>التقسيم بسيط ومتماثل وثابت قبل الضبط؛ الضبط غيّر فقط معاملات التحجيم الثلاثة، لا أشكال الدوال.</p></div>
+  </div>
+</div>
+
+<h3>10.4 قاعدة القواعد (25 قاعدة)</h3>
+<table>
+<tr><th>الخطأ ↓ / الاتجاه ←</th><th>NB (ينخفض بسرعة)</th><th>NS</th><th>ZE</th><th>PS</th><th>PB (يرتفع بسرعة)</th></tr>
+<tr><th>NB (قرب 3.9)</th><td>NB (إيقاف)</td><td>NB</td><td>NB</td><td>NB</td><td>NM</td></tr>
+<tr><th>NS (تحت الهدف)</th><td>NB</td><td>NB</td><td>NM</td><td>NS</td><td>ZE (أساسي)</td></tr>
+<tr><th>ZE (عند الهدف)</th><td>NM</td><td>NS</td><td>ZE</td><td>PS</td><td>PM</td></tr>
+<tr><th>PS (مرتفع)</th><td>NS</td><td>ZE</td><td>PS</td><td>PM</td><td>PB</td></tr>
+<tr><th>PB (مرتفع جدًا)</th><td>ZE</td><td>PS</td><td>PM</td><td>PB</td><td>PB (أقصى)</td></tr>
+</table>
+<p><b>منطق القواعد:</b></p>
+<ul>
+  <li><b>قرب الهبوط:</b> أوقف الإنسولين إلا إذا كان السكر يرتفع بسرعة، لأن الهبوط هو أكبر خطر فوري.</li>
+  <li><b>تحت الهدف:</b> قلّل الإنسولين، وكلما كان الانخفاض أسرع كان التقليل أكبر.</li>
+  <li><b>عند الهدف:</b> تصرّف حسب الاتجاه فقط (تحكم استباقي).</li>
+  <li><b>فوق الهدف:</b> زِد الإنسولين، لكن أقل إذا كان السكر ينخفض أصلًا، لأن الإنسولين المعطى سابقًا ما زال يعمل (منع التراكم).</li>
+  <li>الجدول <b>رتيب</b>: زيادة الخطأ أو سرعة الارتفاع لا تؤدي أبدًا إلى إنسولين أقل.</li>
+</ul>
+<p>مثال على القاعدة في الكود:</p>
+<pre>RULE_TABLE = (
+    ("NB", "NB", "NB", "NB", "NM"),   # error NB
+    ("NB", "NB", "NM", "NS", "ZE"),   # error NS
+    ("NM", "NS", "ZE", "PS", "PM"),   # error ZE
+    ("NS", "ZE", "PS", "PM", "PB"),   # error PS
+    ("ZE", "PS", "PM", "PB", "PB"),   # error PB
+)
+rules = [ctrl.Rule(err[e_term] & rate[r_term], out[RULE_TABLE[i][j]])
+         for i, e_term in enumerate(INPUT_TERMS) for j, r_term in enumerate(INPUT_TERMS)]</pre>
+
+<h3>10.5 الاستدلال وإزالة الضبابية</h3>
+<p>نستخدم استدلال <b>Mamdani</b>: الـ"و" (AND) بين المدخلين = أصغر قيمة (min)، وتجميع القواعد = أكبر قيمة (max)، ثم <b>إزالة الضبابية بمركز الثقل (Centroid)</b> لتحويل النتيجة إلى رقم واحد. اخترنا مركز الثقل لأنه يعطي خرجًا ناعمًا بلا قفزات.</p>
+<p><b>تسريع الحساب:</b> الاستدلال المباشر في scikit-fuzzy بطيء. وبما أن القواعد ثابتة في الإحداثيات المطبّعة، نحسب "سطح التحكم" مرة واحدة على شبكة 41×41 نقطة (حوالي 9 ثوانٍ)، ثم نستخدم الاستيفاء الخطي. أقصى فرق عن الاستدلال المباشر 0.018 (من مدى طوله 2)، ومتوسطه 0.001.</p>
+
+
+<div class="card compact"><span class="mk">@@F02@@</span>
+  <div class="card-h"><span class="t">الشكل 2 · سطح التحكم الضبابي</span><span class="f">results/figures/fuzzy_control_surface.png</span></div>
+  <div class="card-img"><img src="../results/figures/fuzzy_control_surface.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>القواعد الـ25 يصعب تخيّل أثرها مجتمعة. سطح التحكم يعرض قرار المتحكم لكل تركيبة ممكنة من الخطأ والاتجاه في صورة واحدة، فنتحقق بالنظر أن السلوك منطقي ورتيب ولا يحوي قفزات.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>المحور الأفقي هو الاتجاه المطبّع (يسار = ينخفض، يمين = يرتفع)، والعمودي هو الخطأ المطبّع (أسفل = قرب 3.9، أعلى = مرتفع جدًا). اللون هو الخرج: <b>أحمر</b> = تقليل الإنسولين حتى الإيقاف، <b>أبيض</b> = المعدل الأساسي، <b>أزرق</b> = زيادة. الخط الأسود يمر بالنقاط التي يكون فيها الخرج المعدل الأساسي بالضبط.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الزاوية السفلية اليسرى (سكر منخفض وينخفض) حمراء داكنة: إيقاف تام.</li><li>الزاوية العلوية اليمنى (سكر مرتفع ويرتفع) زرقاء داكنة: أقصى زيادة.</li><li>الخط الأسود مائل: سكر مرتفع لكنه ينخفض بسرعة يعطي المعدل الأساسي فقط، وهذا هو منع تراكم الإنسولين.</li><li>اللون يتغير تدريجيًا دون قفزات، أي أن الإنسولين يتغير بنعومة.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><ul><li>أقصى فرق بين السطح المحسوب مسبقًا (شبكة 41×41) والاستدلال المباشر: <b>0.018</b> من مدى طوله 2، والمتوسط 0.001.</li><li>أكبر انخفاض غير رتيب في السطح: <b>0.017</b>، وسببه طبيعة إزالة الضبابية بمركز الثقل.</li></ul></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>السطح يطابق المنطق المقصود من القواعد: حذر شديد قرب الهبوط، وتصرف استباقي حسب الاتجاه.</p></div>
+  </div>
+</div>
+
+<h3>10.6 نتيجة الضبط</h3>
+<p>القيم النهائية: <span class="ltr">G<sub>e</sub> = 98.4</span> ملمول/لتر، و<span class="ltr">G<sub>r</sub> = 0.295</span> ملمول/لتر/دقيقة، و<span class="ltr">G<sub>u</sub> = 14.0</span> وحدة/ساعة.</p>
+<table>
+<tr><th>حد البحث لـ G<sub>e</sub></th><th>القيمة التي وصل إليها</th><th>دالة الهدف J</th></tr>
+<tr><td>≤ 12</td><td>12.0 (على الحد)</td><td>16.77</td></tr>
+<tr><td>≤ 30</td><td>29.9 (على الحد تقريبًا)</td><td>15.37</td></tr>
+<tr><td>≤ 100 (نهائي)</td><td>98.4</td><td>14.93</td></tr>
+</table>
+<p>بروتوكول الضبط ينص على ألا تبقى أي قيمة مضبوطة على حدود البحث، فوسّعنا الحد مرتين ووثّقنا ذلك. <span class="ltr">G<sub>e</sub></span> كبيرة جدًا تعني أن المتحكم الضبابي <b>يتجاهل عمليًا حجم الارتفاع</b> ويعتمد على الاتجاه ومرساة الهبوط، وهو نفس ما حدث مع PID (<span class="ltr">K<sub>p</sub> ≈ 0</span>). أي أن <b>كلا المتحكمين أصبح يعتمد على الاتجاه</b>.</p>
+</section>
+<section class="chapter"><span class="mk">@@C11@@</span><h1>11. الضبط العادل للمتحكمين</h1><div class="chap-intro"><b>في هذا الفصل:</b> بروتوكول الضبط المتطابق للمتحكمين، ودالة الهدف، ورسم التقارب.</div>
+<p>أكبر خطر في أبحاث المقارنة هو ضبط المتحكم المقترح بعناية وترك المتحكم المرجعي بقيم ضعيفة. لذلك وضعنا بروتوكولًا ثابتًا قبل رؤية أي نتيجة:</p>
+<table>
+<tr><th>العنصر</th><th>القيمة (متطابقة للمتحكمين)</th></tr>
+<tr><td>المريض</td><td>المريض الاسمي</td></tr>
+<tr><td>سيناريو التدريب</td><td>يوم تدريب منفصل: 40 و60 و75 و20 غرامًا عند 06:30 و11:30 و17:30 و21:00، غير معلنة، ولا يُستخدم أبدًا في الاختبار</td></tr>
+<tr><td>الخوارزمية</td><td>التطور التفاضلي (Differential Evolution) من SciPy</td></tr>
+<tr><td>الإعدادات</td><td>مجتمع 10 لكل معامل، و25 جيلًا، وتهيئة Latin hypercube، وبذرة 20261211، دون تحسين بالتدرج</td></tr>
+<tr><td>عدد عمليات المحاكاة</td><td>780 لكل متحكم</td></tr>
+<tr><td>عدد المعاملات</td><td>3 لكل متحكم</td></tr>
+<tr><td>القاعدة</td><td>لا يجوز تغيير أي إعداد بعد رؤية نتائج الاختبار</td></tr>
+</table>
+<h3>دالة الهدف</h3>
+<div class="eq">J = mean[(G <span class="ltr">− 6.5</span>)²] <span class="ltr">+ 2</span> × TBR<sub>&lt;3.9</sub>[%] <span class="ltr">+ 10</span> × TBR<sub>&lt;3.0</sub>[%]</div>
+<p>حيث <span class="ltr">mean</span> هو المتوسط عبر اليوم. الجزء الأول يكافئ القرب من الهدف، والجزءان الآخران عقوبة على الهبوط، والعقوبة أشد بكثير على الهبوط الشديد تحت 3.0. كلما صغرت J كان الأداء أفضل.</p>
+
+<div class="card compact"><span class="mk">@@F03@@</span>
+  <div class="card-h"><span class="t">الشكل 3 · تقارب الضبط عبر الأجيال</span><span class="f">results/figures/tuning_convergence.png</span></div>
+  <div class="card-img"><img src="../results/figures/tuning_convergence.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لإثبات عدالة الضبط: المتحكمان حصلا على عدد الأجيال نفسه (25) وعدد المحاكاة نفسه (780)، والرسم يبيّن هل استقر البحث أم توقف مبكرًا، ومن وصل إلى نتيجة تدريب أفضل.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>المحور الأفقي هو رقم الجيل في خوارزمية التطور التفاضلي، والعمودي هو أفضل قيمة لدالة الهدف J حتى ذلك الجيل، بمقياس لوغاريتمي. كلما انخفض الخط كان الضبط أفضل. اخترنا المقياس اللوغاريتمي لأن قيم PID الأولى كبيرة جدًا (أكثر من 200).</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li><span class='pid'>PID</span> يبدأ سيئًا جدًا، لأن كثيرًا من التركيبات العشوائية تسبب هبوطًا شديدًا، ثم يتحسن بسرعة حتى الجيل 7 تقريبًا، ثم ببطء.</li><li><span class='fz'>الضبابي</span> يبدأ جيدًا من أول جيل بفضل بنيته الحذرة، لكنه يتحسن قليلًا فقط.</li><li>الخطان مستويان في الأجيال الأخيرة، أي أن البحث استقر.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>J النهائية</th><th>عدد المحاكاة</th><th>المعاملات</th></tr><tr><td>PID</td><td>12.69</td><td>780</td><td>Kp 0.024 · Ki 0.0007 · Kd 34.9</td></tr><tr><td>ضبابي</td><td>14.93</td><td>780</td><td>Ge 98.4 · Gr 0.295 · Gu 14.0</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>على يوم التدريب كان PID هو الأفضل ضبطًا. أي أن المقارنة لم تُمِل لصالح المتحكم الضبابي، وهذه نقطة مهمة في الدفاع عن عدالة الدراسة.</p></div>
+  </div>
+</div>
+</section>
+<section class="chapter"><span class="mk">@@C12@@</span><h1>12. مقاييس التقييم وطريقة صنع الرسوم</h1><div class="chap-intro"><b>في هذا الفصل:</b> تعريف كل مقياس، والاختبار الإحصائي، وكيف صنعنا الرسوم البيانية ولماذا اخترنا كل نوع.</div>
+<p>نحسب المقاييس على سكر الدم الحقيقي في المحاكاة كل 5 دقائق (وليس على قراءة الحساس)، لأن ما يهم المريض هو سكره الفعلي.</p>
+<table>
+<tr><th>المقياس</th><th>التعريف</th><th>الأفضل</th></tr>
+<tr><td>TIR</td><td class="r">نسبة الوقت ضمن النطاق 3.9–10.0 ملمول/لتر</td><td>أعلى (الهدف السريري أكثر من 70%)</td></tr>
+<tr><td>TBR</td><td class="r">نسبة الوقت تحت 3.9 (والمستوى الثاني: تحت 3.0)</td><td>أقل (الهدف أقل من 4%، وتحت 3.0 أقل من 1%)</td></tr>
+<tr><td>TAR</td><td class="r">نسبة الوقت فوق 10.0 (والمستوى الثاني: فوق 13.9)</td><td>أقل (الهدف أقل من 25%)</td></tr>
+<tr><td>MAE / RMSE</td><td class="r">متوسط الخطأ المطلق، وجذر متوسط مربع الخطأ، عن الهدف 6.5</td><td>أقل</td></tr>
+<tr><td>زمن الاستقرار</td><td class="r">أول لحظة يبقى بعدها السكر ضمن <span class="ltr">±0.5</span> من الهدف حتى النهاية</td><td>أقصر</td></tr>
+<tr><td>تذبذب التحكم <span class="ltr">|Δu|</span></td><td class="r">متوسط التغير المطلق في معدل الإنسولين بين خطوتين</td><td>أقل (أنعم)</td></tr>
+<tr><td>إجمالي الإنسولين، ودقائق الإيقاف، وأقل وأعلى سكر</td><td class="r">مقاييس وصفية</td><td>–</td></tr>
+</table>
+<p class="box note"><b>تنبيه:</b> قيمة RMSE منخفضة لا تعني أن المتحكم آمن؛ فقد يكون الخطأ قليلًا في المتوسط مع فترات هبوط خطيرة. لهذا نعتمد أساسًا على مقاييس النطاقات السريرية.</p>
+<h3>الإحصاء</h3>
+<p>في التجارب العشوائية (الضوضاء، ومجموعة المرضى، والتذبذب) يعمل المتحكمان على <b>نفس البذور الثلاثين</b> (أو نفس المرضى الثلاثين)، فتكون المقارنة <b>مزدوجة (Paired)</b>. نستخدم اختبار ويلكوكسون للرتب المؤشرة (Wilcoxon signed-rank)، ونعرض فرق الوسيط ونسبة الحالات التي تفوّق فيها المتحكم الضبابي. القيمة p هنا تعني "هل الفرق ثابت عبر عمليات المحاكاة؟" ولا تعني دلالة سريرية.</p>
+
+<h3>كيف صنعنا الرسوم البيانية؟</h3>
+<p>كل الرسوم يولدها الكود تلقائيًا من ملفات النتائج بالدالة <code>make_all_figures()</code> في الملف <code>visualization/plots.py</code> باستخدام مكتبة Matplotlib، ولا يوجد أي رسم معدّل يدويًا. يعيد الأمر <code>run_all</code> إنتاجها كلها.</p>
+<table>
+<tr><th>نوع الرسم</th><th>متى استخدمناه ولماذا</th><th>الأشكال</th></tr>
+<tr><td>سلسلة زمنية (خطوط)</td><td class="r">لعرض تغير السكر والإنسولين لحظة بلحظة خلال اليوم، ورؤية توقيت القمم والهبوط وأفعال المتحكم.</td><td>E1، E2، سيناريوهات E3</td></tr>
+<tr><td>أعمدة متجاورة</td><td class="r">لمقارنة رقم واحد بين المتحكمين عندما يكون هناك تشغيل واحد لكل شرط.</td><td>E2، E3، E6</td></tr>
+<tr><td>مخطط الصندوق مع النقاط</td><td class="r">لعرض توزيع 30 نتيجة (بذور أو مرضى): الوسيط والتشتت وكل تشغيل.</td><td>E4، مجموعة E5</td></tr>
+<tr><td>خطوط مع محور متدرج</td><td class="r">لعرض اتجاه الأداء مع تغير معامل واحد.</td><td>حساسية E5، تقارب الضبط</td></tr>
+<tr><td>شريط مكدس للنطاقات</td><td class="r">الطريقة الموصى بها دوليًا لعرض توزيع الوقت على نطاقات السكر.</td><td>الصورة الكاملة</td></tr>
+<tr><td>خريطة لونية</td><td class="r">لعرض دالة ذات مدخلين (قرار المتحكم لكل خطأ واتجاه).</td><td>سطح التحكم</td></tr>
+</table>
+<p><b>قواعد ثابتة في كل الرسوم:</b></p>
+<div class="legend-row"><span><span class="sw" style="background:#257de0"></span>PID دائمًا أزرق</span><span><span class="sw" style="background:#f47230"></span>الضبابي دائمًا برتقالي</span><span><span class="sw" style="background:#8a8a8a"></span>الحلقة المفتوحة دائمًا رمادي</span><span><span class="sw" style="background:#e6e6e6"></span>النطاق المستهدف 3.9–10 منطقة رمادية فاتحة</span><span><span class="sw" style="background:#d62728"></span>خط أحمر متقطع عند 3.9</span></div>
+<ul><li>لا نستخدم محورين بمقياسين مختلفين في رسم واحد؛ كل مقياس في لوحة مستقلة.</li><li>الألوان مختارة لتبقى مميزة لمن لديهم عمى ألوان.</li><li>وسوم الرسوم بالإنجليزية كما في الكود والورقة العلمية، وشرحها بالعربية في هذا التقرير.</li></ul>
+</section>
+<section class="part"><span class="mk">@@P4@@</span><div class="pn">الجزء الرابع</div><h1>التجارب والرسوم البيانية</h1><div class="bar"></div><ul><li>تصميم التجارب الست</li><li>E1 التصحيح</li><li>E2 الوجبات</li><li>E3 تنويعات الوجبات</li><li>E4 الضوضاء</li><li>E5 اختلاف المرضى</li><li>E6 الاضطرابات المفاجئة</li><li>الصورة الكاملة</li></ul></section>
+<section class="chapter"><span class="mk">@@C13@@</span><h1>13. التجارب الست E1–E6</h1><div class="chap-intro"><b>في هذا الفصل:</b> التجارب الست والشروط الـ25 قبل عرض النتائج.</div>
+<p>كل التجارب تستخدم للمتحكمين: النموذج نفسه، والحالة الابتدائية نفسها، والحساس نفسه، والزمن نفسه (24 ساعة ما لم يُذكر غير ذلك)، وطبقة الأمان نفسها. ونضيف في كثير منها "الحلقة المفتوحة" (Open loop) كمرجع: معدل أساسي ثابت دون أي تحكم.</p>
+<table>
+<tr><th>التجربة</th><th>الوصف</th><th>عدد التشغيلات لكل متحكم</th></tr>
+<tr><td>E1</td><td class="r">البدء من سكر مستقر عند 10 ملمول/لتر دون وجبات لمدة 12 ساعة: هل يستطيع المتحكم إعادة السكر إلى الهدف؟</td><td>1</td></tr>
+<tr><td>E2</td><td class="r">السيناريو الرئيسي: ثلاث وجبات غير معلنة، 50 و70 و80 غرامًا، عند 07:00 و12:00 و18:00</td><td>1</td></tr>
+<tr><td>E3</td><td class="r">تنويعات الوجبات: صغيرة (30/40/50)، وكبيرة (80/100/110)، ووجبة خفيفة متأخرة (<span class="ltr">+40</span> غرامًا عند 22:00)، وتخطي الغداء، وجرعة وجبة معلنة بنسبة 1.7 وحدة لكل 10 غرامات، ونسخة بنصف الجرعة (أُضيفت لاحقًا)</td><td>1 لكل حالة</td></tr>
+<tr><td>E4</td><td class="r">ضوضاء الحساس: معامل اختلاف 2% و5% و10%، و10% مع انقطاع 5% من القراءات</td><td>30 بذرة مزدوجة لكل مستوى</td></tr>
+<tr><td>E5</td><td class="r">اختلاف المرضى: حساسية الإنسولين × 0.5 و0.75 و1 و1.25 و1.5، ومجموعة من 30 مريضًا افتراضيًا مسحوبين من توزيعات Wilinska</td><td>1 لكل حساسية، و30 مريضًا</td></tr>
+<tr><td>E6</td><td class="r">اضطرابات مفاجئة: انخفاض أو ارتفاع الحساسية 30% عند 10:00، وعطل في المضخة (ضخ 50% فقط من 12:00 إلى 16:00)، وانحياز الحساس <span class="ltr">±15%</span> من 08:00، وفقدان الإشارة ساعتين من 12:30، وتذبذب يومي في معاملات المريض بنسبة 5%</td><td>1 لكل حالة، والتذبذب 30 بذرة</td></tr>
+</table>
+<p>المجموع <b>25 شرطًا تجريبيًا</b>. يشغّلها كلها أمر واحد في حوالي 40 ثانية.</p>
+</section>
+<section class="chapter"><span class="mk">@@C14@@</span><h1>14. E1: التصحيح من سكر مرتفع دون وجبات</h1><div class="chap-intro"><b>الهدف:</b> قياس قدرة المتحكم على إعادة السكر إلى الهدف.<br><b>الإعداد:</b> البدء من حالة مستقرة عند 10 ملمول/لتر، 12 ساعة، دون وجبات ودون ضوضاء.<br><b>السؤال:</b> من يصحح أسرع ودون تجاوز نحو الهبوط؟</div>
+<div class="card"><span class="mk">@@F04@@</span>
+  <div class="card-h"><span class="t">الشكل 4 · E1: التصحيح من 10 ملمول/لتر دون وجبات</span><span class="f">results/figures/E1_baseline_trajectories.png</span></div>
+  <div class="card-img"><img src="../results/figures/E1_baseline_trajectories.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>هذا أبسط اختبار ممكن: لا وجبات ولا ضوضاء، فقط سكر مرتفع ثابت. يقيس قدرة المتحكم على إعادة السكر إلى الهدف (سرعة التصحيح، والتجاوز، والاستقرار)، كما في اختبارات استجابة الأنظمة الكلاسيكية.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>اللوحة العليا: سكر الدم عبر 12 ساعة. المنطقة الرمادية النطاق 3.9–10، والخط الأحمر المتقطع حد الهبوط 3.9. اللوحة السفلى: معدل الإنسولين (وحدة/ساعة) الذي أعطاه كل متحكم. المحور الأفقي مشترك (الساعات).</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li><span class='pid'>PID</span> يرفع الإنسولين ويخفض السكر أسرع، لكنه يتجاوز الهدف نزولًا حتى 4.35 ولا يستقر خلال 12 ساعة.</li><li><span class='fz'>الضبابي</span> يقلل الإنسولين في البداية لأن الاتجاه يشير للانخفاض، ثم ينزل السكر ببطء دون تجاوز.</li><li><span class='ol'>الحلقة المفتوحة</span> تنخفض ببطء شديد بالمعدل الأساسي وحده.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>RMSE</th><th>أدنى سكر</th><th>زمن الاستقرار</th><th>إنسولين 12 ساعة (U)</th></tr><tr><td>PID</td><td>2.10</td><td>4.35</td><td>لم يستقر</td><td>13.8</td></tr><tr><td>ضبابي</td><td>1.94</td><td>6.98</td><td>705 دقيقة</td><td>11.2</td></tr><tr><td>حلقة مفتوحة</td><td>2.40</td><td>7.53</td><td>لم يستقر</td><td>10.5</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>كلاهما بطيء في تصحيح الانحراف الثابت، لأن الضبط جعلهما يعتمدان على الاتجاه لا على المستوى. الضبابي أكثر حذرًا، وPID أسرع لكنه يقترب من الهبوط.</p></div>
+  </div>
+</div></section>
+<section class="chapter"><span class="mk">@@C15@@</span><h1>15. E2: السيناريو الرئيسي، ثلاث وجبات غير معلنة</h1><div class="chap-intro"><b>الهدف:</b> مقارنة المتحكمين في يوم عادي.<br><b>الإعداد:</b> وجبات 50 و70 و80 غرامًا عند 07:00 و12:00 و18:00 دون إعلان، والمريض الاسمي، وحساس بلا ضوضاء.<br><b>السؤال:</b> هل يختلف الوقت ضمن النطاق والهبوط بين المتحكمين؟ (الفرضيتان H1 وH2)</div>
+<div class="card"><span class="mk">@@F05@@</span>
+  <div class="card-h"><span class="t">الشكل 5 · E2: سكر الدم والإنسولين خلال يوم بثلاث وجبات غير معلنة</span><span class="f">results/figures/E2_meal_trajectories.png</span></div>
+  <div class="card-img"><img src="../results/figures/E2_meal_trajectories.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>هذا هو الرسم الأهم في المشروع، لأنه يعرض السيناريو الرئيسي: يوم عادي بثلاث وجبات لا يعرف المتحكم عنها شيئًا. السلسلة الزمنية تعرض ما لا تعرضه الأرقام: متى يرتفع السكر، ومتى يهبط، وكيف يتصرف المتحكم في كل لحظة.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>اللوحة العليا: سكر الدم (ملمول/لتر) عبر 24 ساعة، والخطوط الرأسية تشير إلى الوجبات (50 و70 و80 غرامًا عند 7 و12 و18). اللوحة السفلى: معدل الإنسولين. الرمادي هو الحلقة المفتوحة (معدل أساسي ثابت دون تحكم).</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>دون تحكم يصل السكر إلى 22.5 ويبقى فوق 10 معظم اليوم.</li><li>المتحكمان يخفضان القمم إلى حوالي 17–18.</li><li>بعد كل قمة ينزل السكر تحت 3.9، خاصة بعد العشاء: الإنسولين أُعطي وقت الارتفاع لكنه عمل بعد امتصاص الوجبة (تراكم الإنسولين).</li><li>في اللوحة السفلى: الإنسولين يرتفع بقوة بعد كل وجبة ثم ينقطع إلى صفر (إيقاف طبقة الأمان).</li><li>الضبابي يقلل الإنسولين أبكر قليلًا عند بدء الانخفاض، فيكون هبوطه أقل عمقًا.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR %</th><th>TBR % (&lt;3.0)</th><th>أدنى</th><th>أعلى</th><th>إيقاف (دقيقة)</th></tr><tr><td>حلقة مفتوحة</td><td>31.9</td><td>0 (0)</td><td>6.50</td><td>22.5</td><td>0</td></tr><tr><td>PID</td><td>57.3</td><td>14.6 (5.9)</td><td>2.57</td><td>17.4</td><td>205</td></tr><tr><td>ضبابي</td><td>60.1</td><td>10.8 (1.0)</td><td>2.99</td><td>17.8</td><td>145</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>التحكم ضاعف الوقت ضمن النطاق تقريبًا، لكن كلا المتحكمين سبب هبوطًا كبيرًا. الضبابي كان أقل هبوطًا وأقل عمقًا فيه.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F06@@</span>
+  <div class="card-h"><span class="t">الشكل 6 · E2: خطأ التتبع عبر الزمن</span><span class="f">results/figures/E2_error.png</span></div>
+  <div class="card-img"><img src="../results/figures/E2_error.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لعرض الفرق بين السكر والهدف (6.5) مباشرة، وهو ما تقيسه مقاييس الخطأ MAE وRMSE. ولنُظهر لماذا لا تكفي هذه المقاييس وحدها للحكم على المتحكم.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>المحور العمودي هو السكر ناقص الهدف: فوق الصفر ارتفاع، وتحته انخفاض. المحور الأفقي هو الزمن بالساعات.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الخطأ صفر قبل الوجبة الأولى، ثم ثلاث قمم موجبة تليها قيم سالبة.</li><li>المنحنيان شبه متطابقين، ولذلك فإن RMSE متساوٍ تقريبًا (4.37 مقابل 4.34).</li><li>الفرق الحقيقي في عمق القيم السالبة، أي الهبوط، وهو صغير في هذا الرسم لكنه مهم سريريًا.</li></ul></div>
+    
+    <div class="blk take"><h5>الخلاصة</h5><p>RMSE المتساوي لا يعني أداءً متساويًا. لهذا نعتمد على مقاييس النطاقات السريرية (TIR وTBR وTAR) كأساس للمقارنة.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F07@@</span>
+  <div class="card-h"><span class="t">الشكل 7 · E2: مقارنة المقاييس الخمسة الرئيسية</span><span class="f">results/figures/E2_metric_bars.png</span></div>
+  <div class="card-img"><img src="../results/figures/E2_metric_bars.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لتلخيص السيناريو الرئيسي في نظرة واحدة. الأعمدة المتجاورة هي أوضح طريقة لمقارنة رقمين من تشغيل واحد، وكل مقياس في لوحة مستقلة بمقياسه الخاص (لا نستخدم محورين في رسم واحد).</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>خمس لوحات: الوقت ضمن النطاق، والوقت تحت 3.9، والوقت فوق 10، وRMSE، ومتوسط تغير الإنسولين |Δu|. في كل لوحة عمود أزرق لـ PID وبرتقالي للضبابي، والرقم فوق العمود.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>TIR: الضبابي أعلى قليلًا (60.1 مقابل 57.3).</li><li>TBR: الضبابي أقل بوضوح (10.8 مقابل 14.6).</li><li>TAR: PID أقل قليلًا (28.1 مقابل 29.2).</li><li>RMSE: متساوٍ تقريبًا.</li><li>|Δu|: الضبابي أنعم (0.14 مقابل 0.17 وحدة/ساعة).</li></ul></div>
+    
+    <div class="blk take"><h5>الخلاصة</h5><p>هذه هي المقايضة التي تتكرر في كل المشروع: هبوط أقل وتحكم أنعم مع الضبابي، مقابل ارتفاع أقل قليلًا مع PID.</p></div>
+  </div>
+</div></section>
+<section class="chapter"><span class="mk">@@C16@@</span><h1>16. E3: تنويعات الوجبات</h1><div class="chap-intro"><b>الهدف:</b> اختبار ثبات النتائج مع وجبات مختلفة.<br><b>الإعداد:</b> ستة سيناريوهات: صغيرة، وكبيرة، ووجبة متأخرة، وتخطي الغداء، وجرعة معلنة، ونصف الجرعة (لاحق).<br><b>السؤال:</b> هل أفضلية الضبابي في الهبوط ثابتة مع كل أنواع الوجبات؟</div>
+<div class="card"><span class="mk">@@F08@@</span>
+  <div class="card-h"><span class="t">الشكل 8 · E3: ملخص سيناريوهات الوجبات الستة</span><span class="f">results/figures/E3_bars.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_bars.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنرى هل نتيجة E2 ثابتة أم تتغير بتغير الوجبات. الأعمدة المجمعة تسمح بمقارنة المتحكمين داخل كل سيناريو وبين السيناريوهات في الوقت نفسه.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>ثلاثة صفوف: TIR ثم TBR ثم TAR. في كل صف ستة أزواج من الأعمدة، زوج لكل سيناريو، وأسماء السيناريوهات تحت الصف الأخير.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li><b>وجبات صغيرة:</b> الضبابي بلا هبوط إطلاقًا، وأعلى TIR.</li><li><b>وجبات كبيرة:</b> الاثنان سيئان، والضبابي أسوأ قليلًا.</li><li><b>وجبة متأخرة وتخطي الغداء:</b> الضبابي أقل هبوطًا.</li><li><b>الجرعة المعلنة:</b> أطول أعمدة الهبوط، لأن الجرعة نفسها زائدة.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th>السيناريو</th><th>TIR (PID)</th><th>TIR (ضبابي)</th><th>TBR (PID)</th><th>TBR (ضبابي)</th></tr><tr><td>صغيرة 30/40/50</td><td>69.8</td><td>76.0</td><td>8.0</td><td>0.0</td></tr><tr><td>كبيرة 80/100/110</td><td>53.5</td><td>51.4</td><td>16.3</td><td>17.7</td></tr><tr><td>وجبة متأخرة</td><td>64.2</td><td>65.6</td><td>7.6</td><td>5.2</td></tr><tr><td>تخطي الغداء</td><td>74.7</td><td>74.0</td><td>6.9</td><td>5.6</td></tr><tr><td>جرعة معلنة</td><td>60.4</td><td>56.3</td><td>24.7</td><td>21.2</td></tr><tr><td>نصف الجرعة (لاحق)</td><td>62.5</td><td>58.0</td><td>17.0</td><td>16.7</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>أفضلية الضبابي في الهبوط ثابتة مع الوجبات المعتادة والصغيرة، لكنها تختفي مع الوجبات الكبيرة.</p></div>
+  </div>
+</div><h2 style="page-break-before:always">الرسوم الزمنية لكل سيناريو</h2>
+<div class="card compact"><span class="mk">@@F09@@</span>
+  <div class="card-h"><span class="t">الشكل 9 · E3: وجبات صغيرة (30/40/50 غرامًا)</span><span class="f">results/figures/E3_small_meals.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_small_meals.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنختبر هل يبالغ المتحكم في الاستجابة لوجبات صغيرة لا تحتاج إلا إنسولينًا قليلًا.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>مثل رسم E2: اللوحة العليا سكر الدم مع النطاق المستهدف وخط 3.9، والخطوط الرأسية تشير إلى الوجبات. اللوحة السفلى معدل الإنسولين.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>القمم أقل من 15 مع التحكم.</li><li>PID ينزل إلى 3.22 بعد العشاء ويوقف المضخة 100 دقيقة، بينما يبقى الضبابي فوق 4.19 دون أي إيقاف.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR</th><th>TBR</th><th>أدنى</th><th>أعلى</th></tr><tr><td>PID</td><td>69.8</td><td>8.0</td><td>3.22</td><td>13.3</td></tr><tr><td>ضبابي</td><td>76.0</td><td>0.0</td><td>4.19</td><td>14.3</td></tr><tr><td>مفتوحة</td><td>37.9</td><td>0.0</td><td>6.50</td><td>17.1</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>مع الوجبات الصغيرة يتفوق الضبابي بوضوح: حذره يمنع الإفراط في الإنسولين.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F10@@</span>
+  <div class="card-h"><span class="t">الشكل 10 · E3: وجبات كبيرة (80/100/110 غرامًا)</span><span class="f">results/figures/E3_large_meals.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_large_meals.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنختبر الحالة الأصعب: كمية كربوهيدرات كبيرة دون إعلان.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>مثل رسم E2: اللوحة العليا سكر الدم مع النطاق المستهدف وخط 3.9، والخطوط الرأسية تشير إلى الوجبات. اللوحة السفلى معدل الإنسولين.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>دون تحكم يصل السكر إلى 28.</li><li>مع التحكم القمم حوالي 20.8 لكليهما، والإنسولين يصل إلى السقف (حوالي 8.8 وحدة/ساعة).</li><li>بعد كل قمة هبوط شديد لكليهما، وأدنى قيمة 2.5 تقريبًا.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR</th><th>TBR (&lt;3.0)</th><th>أدنى</th><th>إيقاف (دقيقة)</th></tr><tr><td>PID</td><td>53.5</td><td>16.3 (10.8)</td><td>2.54</td><td>220</td></tr><tr><td>ضبابي</td><td>51.4</td><td>17.7 (9.0)</td><td>2.56</td><td>240</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>مع الوجبات الكبيرة لا أفضلية للضبابي؛ التأخير يغلب أي متحكم تفاعلي.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F11@@</span>
+  <div class="card-h"><span class="t">الشكل 11 · E3: وجبة خفيفة متأخرة (40 غرامًا عند 22:00)</span><span class="f">results/figures/E3_late_snack.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_late_snack.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنختبر وجبة رابعة تأتي ليلًا بينما ما زال إنسولين العشاء يعمل.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>مثل رسم E2: اللوحة العليا سكر الدم مع النطاق المستهدف وخط 3.9، والخطوط الرأسية تشير إلى الوجبات. اللوحة السفلى معدل الإنسولين.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الوجبة المتأخرة ترفع السكر مرة أخرى في نهاية اليوم.</li><li>الضبابي أعطى إنسولينًا أقل في المجموع (39.9 مقابل 43.4 وحدة) وهبوطًا أقل.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR</th><th>TBR</th><th>إنسولين (U)</th></tr><tr><td>PID</td><td>64.2</td><td>7.6</td><td>43.4</td></tr><tr><td>ضبابي</td><td>65.6</td><td>5.2</td><td>39.9</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>الضبابي أكثر حذرًا عند تراكم الإنسولين من وجبتين متقاربتين.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F12@@</span>
+  <div class="card-h"><span class="t">الشكل 12 · E3: تخطي الغداء</span><span class="f">results/figures/E3_skipped_lunch.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_skipped_lunch.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنختبر يومًا بوجبتين فقط، مع فترة طويلة دون أكل.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>مثل رسم E2: اللوحة العليا سكر الدم مع النطاق المستهدف وخط 3.9، والخطوط الرأسية تشير إلى الوجبات. اللوحة السفلى معدل الإنسولين.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الفترة الطويلة دون وجبة تجعل التحكم أسهل، فيرتفع TIR لكليهما إلى حوالي 74%.</li><li>الضبابي سمح بقمة عشاء أعلى (18.9 مقابل 16.5) لكنه هبط أقل.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR</th><th>TBR</th><th>أعلى</th></tr><tr><td>PID</td><td>74.7</td><td>6.9</td><td>16.5</td></tr><tr><td>ضبابي</td><td>74.0</td><td>5.6</td><td>18.9</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>نتيجة متقاربة جدًا، مع المقايضة المعتادة: هبوط أقل مع الضبابي وارتفاع أعلى قليلًا.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F13@@</span>
+  <div class="card-h"><span class="t">الشكل 13 · E3: جرعة وجبة معلنة (1.7 وحدة لكل 10 غرامات)</span><span class="f">results/figures/E3_announced_bolus.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_announced_bolus.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنختبر ما يحدث عندما يأخذ المريض جرعة إنسولين مع الوجبة، كما يُنصح عادة، وبالنسبة المتوسطة المنشورة في Wilinska 2010.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>مثل رسم E2: اللوحة العليا سكر الدم مع النطاق المستهدف وخط 3.9، والخطوط الرأسية تشير إلى الوجبات. اللوحة السفلى معدل الإنسولين.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>القضبان الطويلة في اللوحة السفلى هي الجرعات.</li><li>حتى دون أي متحكم (رمادي) يهبط السكر إلى 1.23، أي أن الجرعة بهذه النسبة زائدة على المريض الاسمي.</li><li>المتحكمان يوقفان المضخة طويلًا (345 و295 دقيقة) لكن لا يمكنهما سحب الإنسولين المعطى.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR</th><th>TBR (&lt;3.0)</th><th>أدنى</th></tr><tr><td>مفتوحة + جرعة</td><td>59.0</td><td>37.2 (29.2)</td><td>1.23</td></tr><tr><td>PID</td><td>60.4</td><td>24.7 (21.5)</td><td>0.82</td></tr><tr><td>ضبابي</td><td>56.3</td><td>21.2 (9.0)</td><td>1.62</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>المشكلة هنا في الجرعة لا في المتحكم؛ النسبة المتوسطة للمجتمع لا تناسب هذا المريض.</p></div>
+  </div>
+</div>
+<div class="card compact"><span class="mk">@@F14@@</span>
+  <div class="card-h"><span class="t">الشكل 14 · E3: نصف الجرعة (تحليل لاحق استكشافي)</span><span class="f">results/figures/E3_announced_bolus_50pct_posthoc.png</span></div>
+  <div class="card-img"><img src="../results/figures/E3_announced_bolus_50pct_posthoc.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>أُضيف <b>بعد رؤية النتائج</b> ليجيب عن سؤال: إذا كانت الجرعة مناسبة، هل يساعد المتحكم أم يضر؟ وسمناه كتحليل لاحق حتى لا يُخلط بالتجارب المخططة.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>مثل رسم E2: اللوحة العليا سكر الدم مع النطاق المستهدف وخط 3.9، والخطوط الرأسية تشير إلى الوجبات. اللوحة السفلى معدل الإنسولين.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الحلقة المفتوحة مع نصف الجرعة هي الأفضل: لا هبوط إطلاقًا، وأعلى قيمة 13.6 فقط.</li><li>إضافة أي متحكم فوق الجرعة سببت هبوطًا (حوالي 17%)، لأن المتحكمين ضُبطا لوجبات غير معلنة فأضافا إنسولينًا فوق الجرعة.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR</th><th>TBR</th><th>أدنى</th></tr><tr><td>مفتوحة + جرعة</td><td>75.7</td><td>0.0</td><td>4.94</td></tr><tr><td>PID</td><td>62.5</td><td>17.0</td><td>2.26</td></tr><tr><td>ضبابي</td><td>58.0</td><td>16.7</td><td>3.01</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>يجب إعادة ضبط المتحكم، أو إعطاؤه معلومة الإنسولين النشط في الجسم، قبل دمجه مع جرعات الوجبات.</p></div>
+  </div>
+</div></section>
+<section class="chapter"><span class="mk">@@C17@@</span><h1>17. E4: ضوضاء الحساس</h1><div class="chap-intro"><b>الهدف:</b> قياس أثر أخطاء الحساس العشوائية.<br><b>الإعداد:</b> سيناريو E2 مع ضوضاء CV 2% و5% و10%، و10% مع انقطاع 5% من القراءات؛ 30 بذرة مزدوجة لكل مستوى.<br><b>السؤال:</b> أي المتحكمين أكثر تأثرًا بالضوضاء؟ (الفرضية H3)</div>
+<div class="card"><span class="mk">@@F15@@</span>
+  <div class="card-h"><span class="t">الشكل 15 · E4: أثر ضوضاء الحساس (30 تشغيلًا مزدوجًا لكل مستوى)</span><span class="f">results/figures/E4_noise_box.png</span></div>
+  <div class="card-img"><img src="../results/figures/E4_noise_box.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>الضوضاء عشوائية، فتشغيل واحد لا يكفي. شغّلنا كل مستوى ضوضاء 30 مرة ببذور مختلفة، وهي البذور نفسها للمتحكمين. مخطط الصندوق هو الرسم المناسب لعرض توزيع 30 نتيجة: الوسيط والتشتت والقيم الشاذة.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>ثلاث لوحات: TIR، وTBR، ومتوسط تغير الإنسولين |Δu|. المحور الأفقي مستويات الضوضاء (CV 2% و5% و10% و10% مع انقطاع 5%). في كل صندوق: الخط الأوسط هو الوسيط، وحدود الصندوق الربعان الأول والثالث، والنقاط هي التشغيلات الفردية.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>عند 2% و5%: صناديق الضبابي أعلى في TIR وأقل في TBR، والفصل بين الصناديق واضح، أي أن الفرق ثابت في كل البذور تقريبًا.</li><li>عند 10%: ينقلب TIR لصالح PID، ويتداخل TBR بين المتحكمين.</li><li>اللوحة اليمنى: |Δu| يتضاعف ثلاث مرات تقريبًا لكليهما مع زيادة الضوضاء، لكن الضبابي دائمًا أنعم.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th>الضوضاء</th><th>TIR (PID)</th><th>TIR (ضبابي)</th><th>TBR (PID)</th><th>TBR (ضبابي)</th><th>|Δu| (PID)</th><th>|Δu| (ضبابي)</th></tr><tr><td>CV 2%</td><td>57.3</td><td>60.1</td><td>14.6</td><td>11.1</td><td>0.30</td><td>0.24</td></tr><tr><td>CV 5%</td><td>57.3</td><td>59.7</td><td>14.6</td><td>11.5</td><td>0.56</td><td>0.45</td></tr><tr><td>CV 10%</td><td>58.5</td><td>56.6</td><td>14.8</td><td>14.9</td><td>0.91</td><td>0.77</td></tr><tr><td>CV 10% + انقطاع</td><td>58.7</td><td>56.4</td><td>14.9</td><td>15.1</td><td>0.94</td><td>0.78</td></tr></table><p class='muted'>وسيطات 30 تشغيلًا. فرق TBR عند 2% و5% دال (p &lt; 0.001)، وعند 10% غير دال (p ≈ 0.17).</p></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>الضبابي أفضل عند الضوضاء المنخفضة، لكن عند الضوضاء العالية يصبح PID أفضل قليلًا في TIR وRMSE. الضبابي يبقى أنعم في الإنسولين دائمًا.</p></div>
+  </div>
+</div></section>
+<section class="chapter"><span class="mk">@@C18@@</span><h1>18. E5: اختلاف المرضى</h1><div class="chap-intro"><b>الهدف:</b> قياس الأداء على مرضى يختلفون عن مريض الضبط.<br><b>الإعداد:</b> حساسية الإنسولين × 0.5 إلى × 1.5، ومجموعة من 30 مريضًا مسحوبين من توزيعات Wilinska 2010.<br><b>السؤال:</b> هل تبقى المقارنة صحيحة لمرضى مختلفين؟ (الفرضية H4)</div>
+<div class="card"><span class="mk">@@F16@@</span>
+  <div class="card-h"><span class="t">الشكل 16 · E5: أثر حساسية المريض للإنسولين</span><span class="f">results/figures/E5_sensitivity_sweep.png</span></div>
+  <div class="card-img"><img src="../results/figures/E5_sensitivity_sweep.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>المرضى يختلفون في حساسيتهم للإنسولين، والمتحكم ضُبط على مريض واحد. الرسم الخطي مع محور أفقي متدرج يُظهر الاتجاه بوضوح: كيف يتغير الأداء كلما ابتعدنا عن مريض الضبط.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>ثلاث لوحات: TIR وTBR وTAR. المحور الأفقي هو حساسية الإنسولين نسبة إلى المريض الاسمي (0.5 = نصف الحساسية، و1.5 = مرة ونصف). كل نقطة تشغيل واحد.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li><b>اللوحة الوسطى (TBR) هي الأهم:</b> كلما زادت الحساسية زاد الهبوط لكليهما، لأن الكمية نفسها من الإنسولين تصبح أقوى أثرًا.</li><li>عند الحساسية المنخفضة لا يحدث هبوط مع الضبابي، بينما يحدث مع PID.</li><li>عند 1.25 و1.5 يتقاطع الخطان، ويصبح الضبابي أسوأ قليلًا.</li><li>TAR ينخفض مع زيادة الحساسية لكليهما.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th>الحساسية</th><th>× 0.5</th><th>× 0.75</th><th>× 1</th><th>× 1.25</th><th>× 1.5</th></tr><tr><td>TBR (PID)</td><td>3.1</td><td>7.6</td><td>14.6</td><td>18.4</td><td>22.9</td></tr><tr><td>TBR (ضبابي)</td><td>0.0</td><td>0.0</td><td>10.8</td><td>19.8</td><td>23.6</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>أفضلية الضبابي موجودة مع المرضى الأقل حساسية فقط. والمرضى الأكثر حساسية خطرون مع كلا المتحكمين، وهذا يدعم الفرضية H4.</p></div>
+  </div>
+</div>
+<div class="card page"><span class="mk">@@F17@@</span>
+  <div class="card-h"><span class="t">الشكل 17 · E5: مجموعة من 30 مريضًا افتراضيًا</span><span class="f">results/figures/E5_cohort_box.png</span></div>
+  <div class="card-img"><img src="../results/figures/E5_cohort_box.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>لنختبر المتحكمين على مرضى مختلفين في معاملات كثيرة في الوقت نفسه، مسحوبين من التوزيعات المنشورة، وليس معاملًا واحدًا فقط. مخطط الصندوق مع النقاط يعرض كل مريض ويُظهر تشتت النتائج.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>ثلاث لوحات: TIR وTBR وTAR. كل نقطة مريض واحد، والمريض نفسه يظهر مرة مع PID (أزرق) ومرة مع الضبابي (برتقالي). الصندوق يلخص التوزيع (الوسيط والربعين).</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>TIR متقارب ولا فرق ثابت بينهما.</li><li>TBR: وسيط الضبابي أقل بكثير (5.7% مقابل 12.0%)، والضبابي أفضل عند 20 من 30 مريضًا.</li><li>TAR أعلى قليلًا مع الضبابي.</li><li>التشتت كبير: بعض المرضى شبه مثاليين، وبعضهم يقضي أكثر من 25% من اليوم في الهبوط.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th></th><th>TIR متوسط ± انحراف</th><th>TBR وسيط</th><th>TAR وسيط</th></tr><tr><td>PID</td><td>61.5 ± 12.6</td><td>12.0</td><td>27.3</td></tr><tr><td>ضبابي</td><td>62.3 ± 11.7</td><td>5.7</td><td>28.8</td></tr><tr><td>الفرق (p)</td><td>p = 0.29</td><td>−1.2 (p = 0.009)</td><td>+1.7 (p &lt; 0.001)</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>على مجموعة مرضى متنوعة، قلّل الضبابي الهبوط بشكل ثابت دون أن يغير الوقت ضمن النطاق، مقابل ارتفاع أكثر قليلًا.</p></div>
+  </div>
+</div></section>
+<section class="chapter"><span class="mk">@@C19@@</span><h1>19. E6: الاضطرابات المفاجئة</h1><div class="chap-intro"><b>الهدف:</b> اختبار المتانة أمام أحداث غير متوقعة.<br><b>الإعداد:</b> تغير الحساسية ±30% عند 10:00، وعطل مضخة 50% من 12:00 إلى 16:00، وانحياز الحساس ±15%، وفقدان الإشارة ساعتين، وتذبذب يومي (30 بذرة).<br><b>السؤال:</b> أي المتحكمين أمتن عندما يتغير الواقع فجأة؟</div>
+<div class="card"><span class="mk">@@F18@@</span>
+  <div class="card-h"><span class="t">الشكل 18 · E6: الاضطرابات المفاجئة</span><span class="f">results/figures/E6_bars.png</span></div>
+  <div class="card-img"><img src="../results/figures/E6_bars.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>في الواقع تحدث أشياء لا يتوقعها المتحكم: تغير الحساسية، وأعطال المضخة، وأخطاء الحساس. هذه التجربة تختبر المتانة. الأعمدة المجمعة تقارن سبعة اضطرابات مختلفة في رسم واحد.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>ثلاثة صفوف: TIR ثم TBR ثم TAR. أسماء الاضطرابات تحت الصف الأخير. كلها تبدأ خلال اليوم، والوجبات نفسها كما في E2.</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الضبابي أقل هبوطًا في خمسة اضطرابات: انخفاض الحساسية، وعطل المضخة، والحساس الذي يقرأ أقل، وفقدان الإشارة، والتذبذب اليومي.</li><li>في التذبذب اليومي كان الضبابي أفضل في كل البذور الثلاثين (p ≈ 2×10⁻⁶).</li><li>عندما يصبح الإنسولين "أقوى من المتوقع" (ارتفاع الحساسية، أو حساس يقرأ أعلى فيدفع لإنسولين أكثر) يقع المتحكمان في هبوط شديد (19–22%) دون فرق يُذكر.</li><li>TAR للضبابي أعلى قليلًا في كل الحالات.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th>الاضطراب</th><th>TBR (PID)</th><th>TBR (ضبابي)</th><th>TIR (PID)</th><th>TIR (ضبابي)</th></tr><tr><td>انخفاض الحساسية 30%</td><td>3.1</td><td>0.0</td><td>65.3</td><td>66.0</td></tr><tr><td>ارتفاع الحساسية 30%</td><td>21.2</td><td>21.5</td><td>53.5</td><td>52.1</td></tr><tr><td>عطل المضخة 50%</td><td>9.7</td><td>4.9</td><td>58.0</td><td>60.4</td></tr><tr><td>الحساس +15%</td><td>18.8</td><td>19.4</td><td>55.2</td><td>54.2</td></tr><tr><td>الحساس −15%</td><td>7.3</td><td>0.0</td><td>61.8</td><td>67.0</td></tr><tr><td>فقدان الإشارة ساعتين</td><td>8.0</td><td>3.5</td><td>50.7</td><td>52.1</td></tr><tr><td>تذبذب يومي (وسيط)</td><td>14.4</td><td>10.8</td><td>57.6</td><td>60.4</td></tr></table></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>الضبابي أمتن أمام الاضطرابات التي تقلل أثر الإنسولين، لكن لا أحد منهما يحمي من الاضطرابات التي تزيد أثره.</p></div>
+  </div>
+</div></section>
+<section class="chapter"><span class="mk">@@C20@@</span><h1>20. الصورة الكاملة عبر كل التجارب</h1><div class="chap-intro"><b>الهدف:</b> جمع نتائج التجارب كلها في رسم واحد وحصيلة واحدة.</div>
+<div class="card"><span class="mk">@@F19@@</span>
+  <div class="card-h"><span class="t">الشكل 19 · الصورة الكاملة: توزيع الوقت على نطاقات السكر</span><span class="f">results/figures/range_distribution.png</span></div>
+  <div class="card-img"><img src="../results/figures/range_distribution.png"></div>
+  <div class="card-b">
+    <div class="grid2">
+      <div class="blk why"><h5>لماذا استخدمنا هذا الرسم؟</h5><p>هذا هو الرسم الذي يوصي به الإجماع الدولي (Battelino 2019) لعرض نتائج حساسات السكر: شريط واحد يقسم اليوم كله إلى خمسة نطاقات. يجمع الهبوط والارتفاع والنطاق المستهدف في نظرة واحدة لكل متحكم في الشروط الرئيسية.</p></div>
+      <div class="blk how"><h5>كيف تقرؤه؟</h5><p>كل شريط أفقي = 100% من اليوم لمتحكم في تجربة (متوسط التشغيلات). الألوان من اليسار: <span class='sw' style='background:#a3282a'></span>تحت 3.0 (خطير)، <span class='sw' style='background:#ec8c8c'></span>3.0–3.9، <span class='sw' style='background:#d9d9d9'></span>ضمن النطاق 3.9–10، <span class='sw' style='background:#84b9f3'></span>10–13.9، <span class='sw' style='background:#1757ac'></span>فوق 13.9. قارن كل زوج متتالٍ من الأشرطة (PID ثم الضبابي).</p></div>
+    </div>
+    <div class="blk shows"><h5>ماذا يُظهر؟</h5><ul><li>الجزء الأحمر الداكن (أخطر هبوط) أصغر بكثير مع الضبابي في E2 والتذبذب.</li><li>الجزء الرمادي (ضمن النطاق) متقارب في كل الأزواج.</li><li>الجزء الأزرق (ارتفاع) أكبر قليلًا مع الضبابي.</li><li>عند ضوضاء 10% تتقارب الأجزاء الحمراء، ويصبح الأزرق الداكن أكبر للضبابي.</li></ul></div>
+    <div class="blk nums"><h5>الأرقام الرئيسية</h5><table><tr><th>الشرط</th><th>&lt;3.0</th><th>3.0–3.9</th><th>ضمن النطاق</th><th>10–13.9</th><th>&gt;13.9</th></tr><tr><td>E2 · PID</td><td>5.9</td><td>8.7</td><td>57.3</td><td>13.2</td><td>14.9</td></tr><tr><td>E2 · ضبابي</td><td>1.0</td><td>9.7</td><td>60.1</td><td>14.6</td><td>14.6</td></tr><tr><td>E4 ضوضاء 10% · PID</td><td>6.4</td><td>8.0</td><td>59.1</td><td>15.5</td><td>11.0</td></tr><tr><td>E4 ضوضاء 10% · ضبابي</td><td>5.2</td><td>9.5</td><td>57.0</td><td>14.2</td><td>14.1</td></tr><tr><td>E5 المجموعة · PID</td><td>6.8</td><td>4.5</td><td>61.5</td><td>14.5</td><td>12.6</td></tr><tr><td>E5 المجموعة · ضبابي</td><td>4.8</td><td>4.0</td><td>62.3</td><td>15.4</td><td>13.4</td></tr><tr><td>E6 تذبذب · PID</td><td>4.6</td><td>9.5</td><td>57.8</td><td>13.0</td><td>15.1</td></tr><tr><td>E6 تذبذب · ضبابي</td><td>1.0</td><td>8.7</td><td>61.1</td><td>13.8</td><td>15.4</td></tr></table><p class='muted'>متوسطات التشغيلات (لذلك تختلف قليلًا عن الوسيطات في جداول أخرى).</p></div>
+    <div class="blk take"><h5>الخلاصة</h5><p>الرسم يلخص المشروع كله: المساحة الرمادية متقاربة، والضبابي ينقل جزءًا من الوقت من الأحمر الخطير إلى الأزرق. لكن أيًّا منهما لا يقترب من الأهداف السريرية (أكثر من 70% ضمن النطاق، وأقل من 4% تحت 3.9).</p></div>
+  </div>
+</div><div class="box key"><b>الحصيلة عبر الشروط التجريبية الـ25:</b>
+<table><tr><th>المقياس</th><th>الضبابي أفضل</th><th>PID أفضل</th><th>متعادلان (ضمن 0.5 نقطة)</th></tr>
+<tr><td>الوقت تحت النطاق (TBR)</td><td>16</td><td>5</td><td>4</td></tr>
+<tr><td>الوقت فوق النطاق (TAR)</td><td>0</td><td>21</td><td>4</td></tr>
+<tr><td>الوقت ضمن النطاق (TIR)</td><td>13</td><td>11</td><td>1</td></tr>
+<tr><td>نعومة الإنسولين |Δu|</td><td>25</td><td>0</td><td>0</td></tr></table></div></section>
+<section class="part"><span class="mk">@@P5@@</span><div class="pn">الجزء الخامس</div><h1>الخلاصة والمناقشة</h1><div class="bar"></div><ul><li>الفرضيات</li><li>القيود والأخلاقيات</li><li>التحقق وإعادة الإنتاج</li><li>المخرجات</li><li>أسئلة المناقشة</li><li>المصطلحات والمراجع</li></ul></section>
+<section class="chapter"><span class="mk">@@C21@@</span><h1>21. الفرضيات: ماذا ثبت وماذا لم يثبت؟</h1><div class="chap-intro"><b>في هذا الفصل:</b> مقارنة النتائج بالفرضيات الأربع، ولماذا حدث ما حدث.</div>
+<table>
+<tr><th>الفرضية</th><th>النتيجة</th><th>الدليل</th></tr>
+<tr><td>H1: فرق TIR ≤ 5 نقاط</td><td><b>مدعومة</b></td><td class="r">الفرق في E2 هو 2.8 نقطة، والفروق ضمن 5 نقاط في معظم الشروط.</td></tr>
+<tr><td>H2: الضبابي أقل هبوطًا</td><td><b>مدعومة جزئيًا</b></td><td class="r">صحيحة في الوجبات المعتادة و16 من 25 شرطًا، لكنها لا تصح مع الوجبات الكبيرة أو المرضى الأكثر حساسية.</td></tr>
+<tr><td>H3: تذبذب PID يزداد مع الضوضاء</td><td><b>مدعومة جزئيًا</b></td><td class="r">تذبذب PID أعلى في كل مستويات الضوضاء، لكن نتائج السكر عند ضوضاء 10% كانت أفضل قليلًا مع PID.</td></tr>
+<tr><td>H4: كلاهما يسوء بعيدًا عن مريض الضبط</td><td><b>مدعومة</b></td><td class="r">TBR يرتفع من حوالي 11–15% إلى حوالي 23% عند الحساسية × 1.5 لكليهما.</td></tr>
+</table>
+<h3>لماذا قلّل المتحكم الضبابي الهبوط؟</h3>
+<p>لأن تصميمه يحوي ميزتين غير متماثلتين لا يملكهما PID الخطي: <b>مرساة ثابتة عند 3.9</b>، و<b>قواعد تقلل الإنسولين تدريجيًا</b> كلما انخفض السكر تحت الهدف. هذه بالضبط الميزات التي دعت إليها أبحاث MD-Logic وMauseth. لذلك فإن المقارنة في الحقيقة بين <b>فلسفتي تصميم</b> (قواعد غير خطية غير متماثلة مقابل قانون خطي)، وليست مجرد مقارنة بين محركي استدلال. ومن المحتمل أن متحكم PID بجدولة معاملات غير متماثلة (Gain scheduling) يقلّص الفجوة، لكنه سيكون متحكمًا مختلفًا.</p>
+<h3>الدرس الأكبر</h3>
+<p>نسبة هبوط بين 10 و15% بعيدة جدًا عن الهدف السريري (أقل من 4%). المشكلة الأساسية هي <b>تأخر الإنسولين وعدم إعلان الوجبات</b>، لا نوع المتحكم. والحلول المقترحة: إعلان الوجبة مع جرعة مضبوطة، وحدّ للإنسولين النشط في الجسم، وإيقاف تنبؤي قبل الهبوط.</p>
+</section>
+<section class="chapter"><span class="mk">@@C22@@</span><h1>22. القيود العلمية والاعتبارات الأخلاقية</h1><div class="chap-intro"><b>في هذا الفصل:</b> حدود ما يمكن استنتاجه من هذه الدراسة، والجوانب الأخلاقية.</div>
+<h3>القيود</h3>
+<ol>
+  <li><b>نموذج واحد:</b> النتائج ترتيب للمتحكمين داخل نموذج Hovorka فقط. النموذج لا يحتوي على الجلوكاجون ولا على دفاعات الجسم ضد الهبوط، لذلك يكون الهبوط في المحاكاة أعمق من الواقع، والقيم تحت حوالي 2 ملمول/لتر غير واقعية فسيولوجيًا. وتحقق مؤلفو النموذج منه كان على بروتوكول ليلي واحد.</li>
+  <li><b>تفسير خطأين مطبعيين</b> في المعادلات المنشورة (القسم 6.7).</li>
+  <li><b>الضبط:</b> مريض واحد، ويوم تدريب واحد، ودالة هدف واحدة بأوزان ثابتة. أوزان مختلفة قد تعطي متحكمات مختلفة. كما بقي <span class="ltr">G<sub>e</sub></span> قرب حده الموسّع، ووصل PID إلى هدف تدريب أفضل.</li>
+  <li><b>اختيارات تصميمية:</b> قواعد المتحكم الضبابي من تصميمنا، وكذلك الهدف 6.5، وفترة القياس 5 دقائق، وحدود الأمان، وأحجام الوجبات، ومستويات الضوضاء. كلها افتراضات.</li>
+  <li><b>اختلاف المرضى:</b> Wilinska لم تنشر تشتت معاملات تأثير الإنسولين، فمجموعة المرضى تُغيّر معاملات الجدول 2 فقط، والحساسية غُيّرت منفصلة بالضرب في عامل.</li>
+  <li><b>تحليل لاحق:</b> نسخة نصف الجرعة أُضيفت بعد رؤية النتائج، وهي استكشافية.</li>
+  <li><b>الإحصاء:</b> القيم p تصف الثبات عبر عمليات المحاكاة، لا الدلالة السريرية.</li>
+  <li><b>الأدبيات:</b> عدة أبحاث قُرئت ملخصاتها فقط بسبب حجب النص الكامل، ولم نجرِ مراجعة منهجية.</li>
+</ol>
+<h3>الاعتبارات الأخلاقية</h3>
+<ul>
+  <li>الدراسة على مرضى افتراضيين فقط، دون أي بيانات بشرية، لذلك لم تكن هناك حاجة لموافقة أخلاقية.</li>
+  <li>المخرجات إشارات تحكم محاكاة، و<b>ليست نصيحة لجرعات الإنسولين</b>.</li>
+  <li>الهبوط قد يكون قاتلًا، وكلا المتحكمين أنتج هبوطًا كبيرًا في المحاكاة.</li>
+  <li>ترتيب مبني على نموذج قد يكون مضللًا إن لم يمثل المريض الحقيقي.</li>
+  <li>أي استخدام سريري لأي خوارزمية حلقة مغلقة يتطلب موافقة تنظيمية وتجارب سريرية، وهذا المشروع لا يقدم أيًا منهما.</li>
+  <li>عرض النتائج المؤيدة والمعارضة، بما فيها التحليل اللاحق، يهدف لمنع المبالغة في التفسير.</li>
+</ul>
+</section>
+<section class="chapter"><span class="mk">@@C23@@</span><h1>23. الاختبارات والتحقق وإعادة إنتاج النتائج</h1><div class="chap-intro"><b>في هذا الفصل:</b> الاختبارات الآلية الـ96، وكيف تتحقق من النتائج وتعيد إنتاجها بنفسك.</div>
+<h3>الاختبارات الآلية (96 اختبارًا، كلها ناجحة)</h3>
+<table>
+<tr><th>الملف</th><th>ماذا يختبر</th></tr>
+<tr><td class="ltr">test_parameters.py</td><td class="r">قيم المعاملات مطابقة للجداول المنشورة، ورفض القيم غير الصالحة، وعدم قابلية التعديل، وتحويل الوحدات.</td></tr>
+<tr><td class="ltr">test_model.py</td><td class="r">المشتقات صفر عند الاستقرار، والحالات لا تصبح سالبة، وحفظ كتلة الكربوهيدرات، وتأخر السكر تحت الجلد عن الدم، وارتفاع السكر دون إنسولين، وعدم تأثر النتائج بطريقة الحل أو بالدقة، وقابلية إعادة إنتاج مجموعة المرضى، والحساس والمضخة.</td></tr>
+<tr><td class="ltr">test_pid.py</td><td class="r">منع التشبع التكاملي، وحصر التكامل، وأن PID يخفض قمة الوجبة.</td></tr>
+<tr><td class="ltr">test_fuzzy.py</td><td class="r">رتابة القواعد، وحدود الخرج، وتطابق جدول البحث مع الاستدلال المباشر، ورتابة السطح تقريبًا.</td></tr>
+<tr><td class="ltr">test_safety.py</td><td class="r">الإيقاف والاستئناف، والحدود، والقراءات المفقودة، والقيم غير الصالحة.</td></tr>
+<tr><td class="ltr">test_metrics.py</td><td class="r">المقاييس مقارنة بقيم محسوبة يدويًا.</td></tr>
+<tr><td class="ltr">test_experiments.py</td><td class="r">نفس بروتوكول الضبط للمتحكمين، وأن قيم J المحفوظة تُعاد بالضبط، والبذور المزدوجة، وأن يوم التدريب لا يُستخدم في الاختبار.</td></tr>
+</table>
+<h3>التحقق من صحة النموذج</h3>
+<ul>
+  <li>المشتقات عند حالة الاستقرار أصغر من <span class="ltr">10⁻¹²</span>.</li>
+  <li>الفرق بين طريقة LSODA وطريقة RK45 بدقة أعلى ألف مرة أقل من <span class="ltr">10⁻³</span> ملمول/لتر.</li>
+  <li>المعدل الأساسي 0.88 وحدة/ساعة ضمن المدى المنشور.</li>
+  <li>دفتر 05 يعيد تشغيل E2 ويطابق النتائج المحفوظة (فروق أقل من <span class="ltr">5×10⁻⁵</span>، وهي تقريب ملف CSV).</li>
+</ul>
+<p class="box note">هذا <b>تحقق من صحة التنفيذ والاتساق</b> (Verification)، وليس <b>تحققًا سريريًا</b> (Validation) على بيانات مرضى حقيقيين.</p>
+<h3>كيف تعيد إنتاج كل شيء؟ (Windows PowerShell)</h3>
+<pre>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m pytest                                    # 96 <span class="ac">اختبارًا</span>
+.\.venv\Scripts\python.exe -m biomedical_control.experiments.run_all    # <span class="ac">كل التجارب والرسوم</span>
+.\.venv\Scripts\python.exe -m biomedical_control.experiments.run_all --retune   # <span class="ac">مع إعادة الضبط</span></pre>
+<p>البيئة المستخدمة:</p><p class="ltr" style="text-align:left">Python 3.12.10 · numpy 2.5.5 · scipy 1.18.1 · pandas 3.1.2 · matplotlib 3.11.2 · scikit-fuzzy 0.5.0 · pytest 9.2.0</p>
+</section>
+<section class="chapter"><span class="mk">@@C24@@</span><h1>24. الدفاتر (Notebooks) ومخرجات المشروع</h1><div class="chap-intro"><b>في هذا الفصل:</b> الدفاتر الستة، ومكان كل مخرج في المستودع.</div>
+<h3>الدفاتر الستة</h3>
+<p>كل دفتر يستورد الكود من <code>src/</code> ولا يكرره، ويتبع البنية العلمية: الهدف، والخلفية، والمعادلات، والمعاملات، والتنفيذ، والرسوم، والتفسير، والقيود، والمراجع. وكلها نُفّذت من البداية إلى النهاية دون أخطاء.</p>
+<table>
+<tr><th>الدفتر</th><th>المحتوى</th></tr>
+<tr><td class="ltr">01_research_exploration</td><td class="r">الأدبيات، والمعاملات، والتحقق المبدئي من المعدل الأساسي.</td></tr>
+<tr><td class="ltr">02_biological_model</td><td class="r">المعادلات، والمعاملات، وحالة الاستقرار، والصيام، والوجبة دون تحكم، وأثر حجم الوجبة والحساسية، والتحقق العددي.</td></tr>
+<tr><td class="ltr">03_pid_controller</td><td class="r">قانون التحكم، والضبط، واستجابات E1 وE2، واختبار منع التشبع، والحساسية والضوضاء.</td></tr>
+<tr><td class="ltr">04_fuzzy_controller</td><td class="r">المدخلات، ودوال الانتماء، والقواعد، والسطح، والضبط وتاريخ توسيع الحدود، والاستجابات.</td></tr>
+<tr><td class="ltr">05_experimental_comparison</td><td class="r">كل التجارب E1–E6 مع الجداول والاختبارات الإحصائية والتفسير.</td></tr>
+<tr><td class="ltr">06_final_results</td><td class="r">جدول النتائج الرئيسي، والرسوم الأساسية، والإجابة عن سؤال البحث.</td></tr>
+</table>
+<h3>المخرجات</h3>
+<table>
+<tr><th>المخرج</th><th>المكان</th></tr>
+<tr><td class="r">مراجعة الأدبيات والمراجع والمنهجية</td><td class="ltr">research/</td></tr>
+<tr><td class="r">الكود (حزمة Python)</td><td class="ltr">src/biomedical_control/</td></tr>
+<tr><td class="r">الاختبارات</td><td class="ltr">tests/</td></tr>
+<tr><td class="r">السلاسل الزمنية الخام وإعدادات كل تجربة</td><td class="ltr">results/raw/</td></tr>
+<tr><td class="r">المقاييس ونتائج الضبط والاختبارات الإحصائية</td><td class="ltr">results/processed/</td></tr>
+<tr><td class="r">الجداول والرسوم (19 رسمًا)</td><td class="ltr">results/tables/, results/figures/</td></tr>
+<tr><td class="r">الورقة العلمية (حوالي 8 صفحات بالإنجليزية)</td><td class="ltr">paper/manuscript.md</td></tr>
+<tr><td class="r">مخطط العرض التقديمي والملصق</td><td class="ltr">presentation/</td></tr>
+<tr><td class="r">الملخص النهائي مع أسئلة المناقشة</td><td class="ltr">FINAL_PROJECT_SUMMARY.md</td></tr>
+<tr><td class="r">هذا التقرير العربي (المصدر HTML وملف PDF)</td><td class="ltr">report_ar/</td></tr>
+</table>
+</section>
+<section class="chapter"><span class="mk">@@C25@@</span><h1>25. أسئلة متوقعة في المناقشة مع إجاباتها</h1><div class="chap-intro"><b>في هذا الفصل:</b> عشرون سؤالًا متوقعًا في المناقشة مع إجابات مختصرة.</div>
+<h4>1. لماذا نموذج Hovorka وليس نموذج Bergman؟</h4>
+<p>نموذج Bergman صُمم لتقدير حساسية الإنسولين من اختبارات وريدية، ولا يحتوي على امتصاص الإنسولين تحت الجلد ولا امتصاص الوجبة ولا تأخر الحساس، وهذه التأخيرات هي التي تحدد مدى قوة المتحكم الممكنة. أما Hovorka فيحتوي عليها كلها، وله معاملات منشورة لمرضى النوع الأول.</p>
+<h4>2. لماذا لم تستخدموا محاكي UVA/Padova المعتمد من FDA؟</h4>
+<p>لأن مجموعة مرضاه المعتمدة تتطلب ترخيصًا مدفوعًا. وثّقنا ذلك واقترحنا إعادة التجارب على نسخة مفتوحة منه كخطوة مستقبلية.</p>
+<h4>3. كيف تعرفون أن تنفيذ النموذج صحيح؟</h4>
+<p>المشتقات صفر عند الاستقرار، وكتلة الكربوهيدرات محفوظة، والنتائج لا تتغير بتغيير طريقة الحل، والمعدل الأساسي مطابق للمنشور، والسلوك النوعي منطقي فسيولوجيًا. هذا تحقق من الاتساق لا تحقق سريري.</p>
+<h4>4. غيّرتم معادلتين منشورتين، أليس هذا خطرًا؟</h4>
+<p>هما خطآن مطبعيان: الأول بلا قيم لنصف الثوابت، والثاني يجعل الإنسولين يزيد إنتاج الكبد عكس تعريف المعامل. ذكرنا التفسيرين صراحة، وفحص المعدل الأساسي يدعمهما.</p>
+<h4>5. كيف ضمنتم عدالة المقارنة؟</h4>
+<p>النموذج والمريض وطبقة الأمان والحساس وإشارة الاتجاه كلها متطابقة. ودالة الهدف والخوارزمية والبذرة وعدد عمليات المحاكاة (780) متطابقة، على يوم تدريب لا يُستخدم في الاختبار، وثلاثة معاملات لكل متحكم، وبذور مزدوجة، مع توثيق كل تغيير في البروتوكول.</p>
+<h4>6. لكن PID وصل إلى قيمة هدف أفضل في التدريب. هل المقارنة منحازة له؟</h4>
+<p>ربما قليلًا، وذكرنا ذلك. ومع ذلك كان الضبابي أقل هبوطًا في معظم شروط الاختبار، مما يدل على أن الفرق يأتي من بنيته غير المتماثلة لا من الضبط.</p>
+<h4>7. لماذا ذهب <span class="ltr">G<sub>e</sub></span> إلى الحد؟</h4>
+<p>لأن التفاعل مع مستوى السكر المرتفع يعطي إنسولينًا يعمل بعد امتصاص الوجبة فيسبب هبوطًا تعاقبه دالة الهدف. PID فعل الشيء نفسه (<span class="ltr">K<sub>p</sub> ≈ 0</span>). هذا اكتشاف عن هذا النظام وليس خطأ.</p>
+<h4>8. أليست مرساة الهبوط في المتحكم الضبابي ميزة غير عادلة؟</h4>
+<p>هي جزء مما يستطيع التصميم الضبابي فعله ولا يستطيعه PID الخطي. المقارنة بين فلسفتي تصميم، وPID بجدولة معاملات سيكون متحكمًا آخر ومتابعة منطقية للبحث.</p>
+<h4>9. لماذا الهبوط مرتفع جدًا (10–15%)؟</h4>
+<p>لأن الوجبات غير معلنة، والإنسولين يحتاج ساعة ليعمل، ولا يوجد حد للإنسولين النشط، فيتراكم الإنسولين. وMauseth أيضًا سحب مشاركين بسبب الهبوط مع تصميم تفاعلي. كما أن غياب الدفاعات ضد الهبوط في النموذج يبالغ في عمقه.</p>
+<h4>10. هل يمكن القول إن المنطق الضبابي أفضل؟</h4>
+<p>لا. داخل هذا النموذج كان هبوطه أقل وارتفاعه أكثر قليلًا ووقته ضمن النطاق متقاربًا، واختفت أفضليته في عدة شروط، وكلا المتحكمين غير آمن وحده.</p>
+<h4>11. ماذا تعني قيم p؟</h4>
+<p>تختبر هل الفرق المزدوج ثابت عبر البذور أو المرضى المحاكين. لا تقول شيئًا عن مرضى حقيقيين، وهي وصفية فقط.</p>
+<h4>12. لماذا حدود 3.9 و10.0؟</h4>
+<p>من الإجماع الدولي 2019 (Battelino) المعرّف لبيانات CGM. طبقناها على سكر البلازما المحاكى وذكرنا ذلك.</p>
+<h4>13. كيف تعاملتم مع عطل الحساس؟</h4>
+<p>آخر قراءة صالحة لمدة 15 دقيقة، ثم المعدل الأساسي. والإيقاف بسبب الهبوط يبقى فعالًا أثناء الانقطاع. وهذا مختبَر آليًا.</p>
+<h4>14. لماذا يرى المتحكم قراءة الحساس بينما التقييم على سكر الدم؟</h4>
+<p>لأن المتحكم الحقيقي لا يملك إلا الحساس، والنتيجة السريرية تتعلق بسكر الدم. هكذا نقيس الأثر الحقيقي بما فيه خطأ تأخر الحساس وضوضائه.</p>
+<h4>15. ما التجربة اللاحقة ولماذا أُدرجت؟</h4>
+<p>جرعة الوجبة بالنسبة السكانية سببت جرعة زائدة حتى بلا متحكم، فأضفنا نسخة بالنصف بعد رؤية النتائج ووسمناها استكشافية. رسالتها: المتحكمات المضبوطة لوجبات غير معلنة يجب إعادة ضبطها قبل دمجها مع الجرعات.</p>
+<h4>16. لماذا كان PID أفضل عند ضوضاء عالية؟</h4>
+<p>تفسير محتمل: الضوضاء قرب 3.9 تفعّل قواعد التقليل القوية في الضبابي أكثر، فيرتفع السكر لاحقًا. لم نختبر هذا التفسير مباشرة.</p>
+<h4>17. هل النتائج قابلة لإعادة الإنتاج؟</h4>
+<p>نعم: بذور ثابتة، وإعدادات محفوظة، وإصدارات مكتبات موثقة، وأمر واحد يعيد كل شيء، واختبارات تتحقق من تطابق نتائج الضبط.</p>
+<h4>18. ماذا ستفعلون بوقت إضافي؟</h4>
+<p>إضافة حد للإنسولين النشط للمتحكمين كليهما، والضبط على عدة مرضى وعدة دوال هدف، والتحقق على محاكٍ ثانٍ، وتجربة PID بجدولة المعاملات.</p>
+<h4>19. ما الآثار الأخلاقية؟</h4>
+<p>مرضى افتراضيون فقط وبلا بيانات بشرية، والمخرجات ليست نصائح جرعات، وعرضنا القيود والنتائج غير المؤيدة بوضوح، وأي استخدام سريري يحتاج موافقة تنظيمية وتجارب.</p>
+<h4>20. ما أهم درس من المشروع؟</h4>
+<p>في هذا النموذج، تأخر امتصاص الإنسولين يحدد الأداء أكثر من الاختيار بين PID والمنطق الضبابي. آليات الأمان التي تأخذ الإنسولين النشط في الحسبان أهم من طريقة الاستدلال.</p>
+</section>
+<section class="chapter"><span class="mk">@@C26@@</span><h1>26. قاموس المصطلحات</h1><div class="chap-intro"><b>في هذا الفصل:</b> المصطلحات الإنجليزية ومعانيها بالعربية.</div>
+<table>
+<tr><th>المصطلح الإنجليزي</th><th>المقابل العربي والشرح</th></tr>
+<tr><td class="ltr">Type 1 Diabetes (T1D)</td><td class="r">السكري من النوع الأول: توقف إنتاج الإنسولين.</td></tr>
+<tr><td class="ltr">Hypoglycaemia / Hyperglycaemia</td><td class="r">هبوط السكر / ارتفاع السكر.</td></tr>
+<tr><td class="ltr">CGM</td><td class="r">حساس السكر المستمر.</td></tr>
+<tr><td class="ltr">Closed loop / Open loop</td><td class="r">حلقة مغلقة (المتحكم يعدّل حسب القراءة) / حلقة مفتوحة (ضخ ثابت).</td></tr>
+<tr><td class="ltr">Artificial pancreas</td><td class="r">البنكرياس الاصطناعي.</td></tr>
+<tr><td class="ltr">Basal rate</td><td class="r">المعدل الأساسي للإنسولين الذي يثبّت السكر أثناء الصيام.</td></tr>
+<tr><td class="ltr">Bolus</td><td class="r">جرعة إنسولين دفعة واحدة مع الوجبة.</td></tr>
+<tr><td class="ltr">Insulin stacking</td><td class="r">تراكم الإنسولين: إعطاء جرعات متتالية قبل أن تعمل السابقة.</td></tr>
+<tr><td class="ltr">Insulin-on-Board (IOB)</td><td class="r">الإنسولين النشط المتبقي في الجسم.</td></tr>
+<tr><td class="ltr">ODE</td><td class="r">معادلة تفاضلية عادية.</td></tr>
+<tr><td class="ltr">Steady state</td><td class="r">حالة الاستقرار: لا شيء يتغير مع الزمن.</td></tr>
+<tr><td class="ltr">Setpoint</td><td class="r">القيمة المستهدفة (6.5 ملمول/لتر).</td></tr>
+<tr><td class="ltr">PID</td><td class="r">متحكم تناسبي–تكاملي–تفاضلي.</td></tr>
+<tr><td class="ltr">Anti-windup</td><td class="r">منع التشبع التكاملي.</td></tr>
+<tr><td class="ltr">Fuzzy logic / Mamdani</td><td class="r">المنطق الضبابي / نوع من أنظمة الاستدلال الضبابي.</td></tr>
+<tr><td class="ltr">Membership function</td><td class="r">دالة الانتماء: درجة انتماء قيمة لمجموعة ضبابية (0 إلى 1).</td></tr>
+<tr><td class="ltr">Defuzzification (Centroid)</td><td class="r">إزالة الضبابية (بمركز الثقل): تحويل الناتج الضبابي إلى رقم.</td></tr>
+<tr><td class="ltr">Control surface</td><td class="r">سطح التحكم: خرج المتحكم لكل تركيبة مدخلات.</td></tr>
+<tr><td class="ltr">Differential evolution</td><td class="r">التطور التفاضلي: خوارزمية تحسين تطورية.</td></tr>
+<tr><td class="ltr">Objective function</td><td class="r">دالة الهدف: الرقم الذي نحاول تصغيره في الضبط.</td></tr>
+<tr><td class="ltr">TIR / TBR / TAR</td><td class="r">الوقت ضمن / تحت / فوق النطاق.</td></tr>
+<tr><td class="ltr">MAE / RMSE</td><td class="r">متوسط الخطأ المطلق / جذر متوسط مربع الخطأ.</td></tr>
+<tr><td class="ltr">CV (coefficient of variation)</td><td class="r">معامل الاختلاف: حجم الضوضاء نسبةً إلى القيمة.</td></tr>
+<tr><td class="ltr">Seed</td><td class="r">بذرة عشوائية: رقم يجعل العشوائية قابلة للتكرار.</td></tr>
+<tr><td class="ltr">Paired test / Wilcoxon</td><td class="r">اختبار مزدوج / اختبار ويلكوكسون للرتب المؤشرة.</td></tr>
+<tr><td class="ltr">Post-hoc</td><td class="r">لاحق: تحليل أُضيف بعد رؤية النتائج.</td></tr>
+<tr><td class="ltr">Verification / Validation</td><td class="r">التحقق من صحة التنفيذ / التحقق من مطابقة الواقع.</td></tr>
+<tr><td class="ltr">Box plot</td><td class="r">مخطط الصندوق: يعرض الوسيط والأرباع وتوزيع القيم.</td></tr>
+</table>
+</section>
+<section class="chapter"><span class="mk">@@C27@@</span><h1>27. المراجع</h1><div class="chap-intro"><b>في هذا الفصل:</b> القائمة الكاملة للمراجع الأربعة عشر.</div>
+<div class="ltr" style="text-align:left; font-size:9.8pt; line-height:1.6">
+<ol>
+<li>Atlas E, Nimri R, Miller S, Grunberg EA, Phillip M. MD-logic artificial pancreas system: a pilot study in adults with type 1 diabetes. <i>Diabetes Care</i>. 2010;33(5):1072–1076. doi:10.2337/dc09-1830</li>
+<li>Battelino T, Danne T, Bergenstal RM, et al. Clinical targets for continuous glucose monitoring data interpretation: recommendations from the International Consensus on Time in Range. <i>Diabetes Care</i>. 2019;42(8):1593–1603. doi:10.2337/dci19-0028</li>
+<li>Bergman RN, Ider YZ, Bowden CR, Cobelli C. Quantitative estimation of insulin sensitivity. <i>Am J Physiol</i>. 1979;236(6):E667–E677. doi:10.1152/ajpendo.1979.236.6.E667</li>
+<li>Boughton CK, Hovorka R. New closed-loop insulin systems. <i>Diabetologia</i>. 2021;64(5):1007–1015. doi:10.1007/s00125-021-05391-w</li>
+<li>Dalla Man C, Rizza RA, Cobelli C. Meal simulation model of the glucose-insulin system. <i>IEEE Trans Biomed Eng</i>. 2007;54(10):1740–1749. doi:10.1109/TBME.2007.893506</li>
+<li>Dalla Man C, Micheletto F, Lv D, Breton M, Kovatchev B, Cobelli C. The UVA/PADOVA type 1 diabetes simulator: new features. <i>J Diabetes Sci Technol</i>. 2014;8(1):26–34. doi:10.1177/1932296813514502</li>
+<li>Elhoushy M, Zalam BA, Sayed A, Nabil E. Automated blood glucose regulation for nonlinear model of type-1 diabetic patient under uncertainties: GWOCS type-2 fuzzy approach. <i>Biomed Eng Lett</i>. 2024;14(1):127–151. doi:10.1007/s13534-023-00318-3</li>
+<li>Hovorka R, Canonico V, Chassin LJ, et al. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. <i>Physiol Meas</i>. 2004;25(4):905–920. doi:10.1088/0967-3334/25/4/010</li>
+<li>Kovatchev BP, Breton M, Dalla Man C, Cobelli C. In silico preclinical trials: a proof of concept in closed-loop control of type 1 diabetes. <i>J Diabetes Sci Technol</i>. 2009;3(1):44–55. doi:10.1177/193229680900300106</li>
+<li>Marchetti G, Barolo M, Jovanovic L, Zisser H, Seborg DE. An improved PID switching control strategy for type 1 diabetes. <i>IEEE Trans Biomed Eng</i>. 2008;55(3):857–865. doi:10.1109/TBME.2008.915665</li>
+<li>Mauseth R, Hirsch IB, Bollyky J, et al. Use of a "fuzzy logic" controller in a closed-loop artificial pancreas. <i>Diabetes Technol Ther</i>. 2013;15(8):628–633. doi:10.1089/dia.2013.0036</li>
+<li>Shenbagam M, Kanagaraj G, Giri J, Yu VF, Qin H, Mallik S. Optimizing blood glucose regulation in type 1 diabetes: a fractional order controller approach. <i>AIP Adv</i>. 2024;14(4):045331. doi:10.1063/5.0199980</li>
+<li>Steil GM, Rebrin K, Darwin C, Hariri F, Saad MF. Feasibility of automating insulin delivery for the treatment of type 1 diabetes. <i>Diabetes</i>. 2006;55(12):3344–3350. doi:10.2337/db06-0419</li>
+<li>Wilinska ME, Chassin LJ, Acerini CL, Allen JM, Dunger DB, Hovorka R. Simulation environment to evaluate closed-loop insulin delivery systems in type 1 diabetes. <i>J Diabetes Sci Technol</i>. 2010;4(1):132–144. doi:10.1177/193229681000400117</li>
+</ol>
+</div>
+<div class="box warn" style="margin-top:14px">تذكير أخير: هذا المشروع محاكاة بحثية فقط، ولا يُستخدم لتحديد جرعات الإنسولين أو لعلاج المرضى.</div>
+</section>
+</body>
+</html>
