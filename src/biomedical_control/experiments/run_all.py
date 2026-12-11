@@ -56,6 +56,9 @@ def retune() -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")  # headless figure generation for the command-line run
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("experiments", nargs="*", default=list(ALL_EXPERIMENTS))
     ap.add_argument("--retune", action="store_true")
