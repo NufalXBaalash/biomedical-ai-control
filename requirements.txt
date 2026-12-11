@@ -1,0 +1,17 @@
+# Core scientific stack (Python >= 3.11). Versions pinned after a verified install on 2026-12-11;
+# see PROJECT_STATUS.md for the exact resolved versions.
+numpy>=1.26,<3
+scipy>=1.11
+pandas>=2.1
+matplotlib>=3.8
+scikit-fuzzy>=0.5.0
+networkx>=3.0          # required by scikit-fuzzy's control API
+
+# Notebooks
+jupyterlab>=4.0
+ipykernel>=6.25
+nbconvert>=7.0         # executing notebooks top-to-bottom in CI / verification
+nbformat>=5.9
+
+# Testing
+pytest>=8.0

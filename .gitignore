@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Paper PDFs are not redistributed (copyright)
+research/papers/*.pdf
+
+# Large raw simulation outputs can be regenerated; keep small ones under version control
+results/raw/*.parquet
